@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sentinal
+      POSTGRES_PASSWORD: sentinal123
+      POSTGRES_DB: sentinalgraph
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/sentinal123
+    ports: ["7474:7474", "7687:7687"]
+    volumes: ["neodata:/data"]
+volumes:
+  pgdata:
+  neodata:
+  
