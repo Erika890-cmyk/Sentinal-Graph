@@ -1,6 +1,3 @@
--- SentinelGraph: PostgreSQL tables
--- Safe to run more than once (IF NOT EXISTS).
-
 CREATE TABLE IF NOT EXISTS auth_events (
     id          BIGSERIAL PRIMARY KEY,
     dataset     TEXT   NOT NULL,            -- which load it came from, e.g. 'real_sample' or 'synthetic'
