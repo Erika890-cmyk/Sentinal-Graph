@@ -33,8 +33,8 @@ def level(score: int) -> str:
     return "High" if score >= HIGH else "Medium" if score >= MEDIUM else "Low"
 
 
-def run_all_rules(events: pd.DataFrame) -> list:
-    """Run the four rules; return alerts tagged with rule, entity_type and mitre."""
+def run_all_rules(events: pd.DataFrame, with_ml: bool = False) -> list:
+    """Run the four rules (and, with with_ml=True, add the Isolation Forest as a supporting signal)."""
     out = []
     for module, finder, etype in [
         (rule_failed_login, rule_failed_login.find_bursts, "user"),
@@ -43,7 +43,13 @@ def run_all_rules(events: pd.DataFrame) -> list:
         (rule_shared_device, rule_shared_device.find_shared_devices, "computer"),
     ]:
         for a in finder(events):
-            out.append({**a, "entity": a.get("entity") or a.get("user") or a.get("computer"), "rule": module.RULE, "entity_type": etype, "mitre": module.MITRE})
+            # older rule files only had "user" / "computer" keys: accept both
+            entity = a.get("entity") or a.get("user") or a.get("computer")
+            out.append({**a, "entity": entity, "rule": module.RULE, "entity_type": etype, "mitre": module.MITRE})
+    if with_ml:
+        import ml_anomaly
+        scored = ml_anomaly.score_windows(ml_anomaly.build_features(events))
+        out += ml_anomaly.support_alerts(scored, out)
     return out
 
 
@@ -68,7 +74,7 @@ def combine(alerts: list, gap_s: int = GAP_S) -> list:
             if a["rule"] not in best or a["score"] > best[a["rule"]]["score"]:
                 best[a["rule"]] = a
         inc["rules"] = sorted(best)
-        inc["mitre"] = sorted({a["mitre"] for a in best.values()})
+        inc["mitre"] = sorted({a["mitre"] for a in best.values() if a.get("mitre")})
         inc["score"] = min(100, sum(a["score"] for a in best.values()))
         inc["level"] = level(inc["score"])
         inc["reasons"] = [best[r]["reason"] for r in inc["rules"]]
@@ -120,6 +126,7 @@ def main() -> int:
     src.add_argument("--dataset")
     ap.add_argument("--labels", type=Path)
     ap.add_argument("--top", type=int, default=10)
+    ap.add_argument("--ml", action="store_true", help="add the Isolation Forest as a supporting signal (+10)")
     args = ap.parse_args()
 
     conn = None
@@ -136,7 +143,7 @@ def main() -> int:
             return 1
         events = common.load_db(conn, args.dataset)
 
-    alerts = run_all_rules(events)
+    alerts = run_all_rules(events, with_ml=args.ml)
     incidents = combine(alerts)
     counts = pd.Series([i["level"] for i in incidents]).value_counts()
     print(f"Events: {len(events):,}   Alerts: {len(alerts)}   Incidents: {len(incidents)}   "

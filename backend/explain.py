@@ -29,6 +29,7 @@ RULE_TITLES = {
     "lateral_movement": "Moving across many computers",
     "off_hours": "Unusual night-time activity",
     "shared_device": "Too many different users on one computer",
+    "ml_anomaly": "Machine-learning anomaly (Isolation Forest)",
 }
 
 ACTIONS = {
@@ -87,6 +88,7 @@ def main() -> int:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--csv", type=Path)
     src.add_argument("--dataset")
+    ap.add_argument("--ml", action="store_true", help="include the Isolation Forest as a supporting signal")
     ap.add_argument("--out", type=Path, default=Path("outputs"))
     args = ap.parse_args()
 
@@ -104,7 +106,7 @@ def main() -> int:
         events = common.load_db(conn, args.dataset)
         conn.close()
 
-    items = [explain(i) for i in risk_score.combine(risk_score.run_all_rules(events))]
+    items = [explain(i) for i in risk_score.combine(risk_score.run_all_rules(events, with_ml=args.ml))]
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "incidents.json").write_text(json.dumps(items, indent=2), encoding="utf-8")
     (args.out / "incidents.md").write_text(to_markdown(items), encoding="utf-8")
