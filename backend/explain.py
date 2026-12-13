@@ -1,5 +1,5 @@
 """
-SentinelGraph: explanations. Turns each incident into text a human can read and act on:
+SentinalGraph: explanations. Turns each incident into text a human can read and act on:
 what happened, why it was flagged (points per rule), which MITRE ATT&CK technique it matches,
 and what to do next. Writes outputs/incidents.json (for the API/dashboard) and outputs/incidents.md.
 
@@ -73,7 +73,7 @@ def explain(inc: dict) -> dict:
 
 
 def to_markdown(items: list) -> str:
-    lines = ["# SentinelGraph incident report", "", f"{len(items)} incidents, highest risk first.", ""]
+    lines = ["# SentinalGraph incident report", "", f"{len(items)} incidents, highest risk first.", ""]
     for n, e in enumerate(items, 1):
         lines += [f"## {n}. {e['headline']}", "", e["summary"], "", "**Why it was flagged**", ""]
         lines += [f"- {b['title']} (+{b['points']} points): {b['evidence']}" for b in e["score_breakdown"]]

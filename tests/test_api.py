@@ -64,3 +64,11 @@ def test_missing_incidents_file_gives_clear_error(client, monkeypatch, tmp_path)
     api._cache.clear()
     r = client.get("/stats")
     assert r.status_code == 503 and "explain.py" in r.json()["detail"]
+
+
+def test_overview_and_incident_events(client):
+    o = client.get("/overview").json()
+    assert o["pipeline"]["incidents"] == 1 and len(o["kpis"]) == 4 and len(o["rules"]) == 4
+    e = client.get("/incidents/U1@DOM1__10/events").json()
+    assert e["total"] >= 1 and "signal" in e["rows"][0]
+    assert client.get("/incidents/nope/events").status_code == 404

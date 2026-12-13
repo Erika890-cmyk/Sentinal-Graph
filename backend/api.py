@@ -1,5 +1,5 @@
 """
-SentinelGraph API (FastAPI).
+SentinalGraph API (FastAPI).
 
 Start it from the project folder:
     pip install fastapi uvicorn httpx
@@ -12,6 +12,7 @@ Files it reads (change with environment variables):
     SENTINEL_INCIDENTS  default outputs/incidents.json
     SENTINEL_EVENTS     default data/synthetic_clean/auth_clean.csv   (only for the graph endpoint)
 """
+import json
 import os
 from pathlib import Path
 from typing import Optional
@@ -20,17 +21,24 @@ import api_logic as logic
 import rule_common as common
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 INCIDENTS_PATH = Path(os.environ.get("SENTINEL_INCIDENTS", "outputs/incidents.json"))
 EVENTS_PATH = Path(os.environ.get("SENTINEL_EVENTS", "data/synthetic_clean/auth_clean.csv"))
 
-app = FastAPI(title="SentinelGraph API", version="1.0",
+app = FastAPI(title="SentinalGraph API", version="1.0",
               description="Graph-based login threat detection: incidents, risk scores, explanations, graphs.")
 # the React dashboard runs on another port (localhost:5173 or 3000) and must be allowed to call this API
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://localhost:3000"],
                    allow_methods=["GET"], allow_headers=["*"])
 
+# the dashboard (dashboard/index.html) is served by this same API at http://localhost:8000/dashboard/
+DASHBOARD_DIR = Path(__file__).resolve().parent.parent / "dashboard"
+if DASHBOARD_DIR.exists():
+    app.mount("/dashboard", StaticFiles(directory=DASHBOARD_DIR, html=True), name="dashboard")
+
 _cache = {}
+REPORT_PATH = Path(os.environ.get("SENTINEL_REPORT", str(EVENTS_PATH.parent / "validation_report.json")))
 
 
 def incidents() -> list:
@@ -51,12 +59,18 @@ def events():
 
 @app.get("/")
 def home():
-    return {"name": "SentinelGraph API", "docs": "/docs", "try": ["/stats", "/incidents?level=High", "/health"]}
+    return {"name": "SentinalGraph API", "docs": "/docs", "dashboard": "/dashboard/", "try": ["/stats", "/incidents?level=High", "/health"]}
 
 
 @app.get("/health")
 def health():
     return {"status": "ok", "incidents_file": str(INCIDENTS_PATH), "incidents_file_exists": INCIDENTS_PATH.exists()}
+
+
+@app.get("/overview")
+def get_overview():
+    report = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else None
+    return logic.overview(events(), incidents(), report)
 
 
 @app.get("/stats")
@@ -78,6 +92,14 @@ def get_incident(incident_id: str):
     for it in incidents():
         if it["id"] == incident_id:
             return it
+    raise HTTPException(404, f"No incident with id {incident_id}")
+
+
+@app.get("/incidents/{incident_id}/events")
+def get_incident_events(incident_id: str, limit: int = Query(60, ge=1, le=500)):
+    for it in incidents():
+        if it["id"] == incident_id:
+            return logic.incident_events(events(), it, limit=limit)
     raise HTTPException(404, f"No incident with id {incident_id}")
 
 

@@ -54,4 +54,4 @@ def test_json_serialisable_and_markdown():
     items = [ex.explain(incident(alert("U1@DOM1", "off_hours", 20, 0, "T1078")))]
     json.dumps(items)
     md = ex.to_markdown(items)
-    assert "# SentinelGraph incident report" in md and "T1078 Valid Accounts" in md
+    assert "# SentinalGraph incident report" in md and "T1078 Valid Accounts" in md

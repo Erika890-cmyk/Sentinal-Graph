@@ -96,3 +96,56 @@ def test_graph_truncates():
     ev = pd.DataFrame([(i, "U1@DOM1", f"C{i}", "Success") for i in range(30)], columns=EV.columns)
     g = logic.build_graph(ev, "U1@DOM1", max_nodes=10)
     assert len(g["nodes"]) == 11 and g["truncated"] is True
+
+
+EV2 = pd.DataFrame([
+    (36100, "U1@DOM1", "C1", "C2", "Success"),          # 10:01, remote
+    (36200, "U1@DOM1", "C1", "C1", "Fail"),
+    (3 * 3600, "U1@DOM1", "C1", "C3", "Success"),          # 03:00, night, remote
+    (2 * 3600 + 3600 * 24, "U2@DOM1", "C9", "C9", "Success"),
+    (50, "C7$@DOM1", "C7", "C8", "Success"),                # computer account
+], columns=["time", "src_user", "src_pc", "dst_pc", "result"])
+
+
+def test_rules_info_reads_the_rule_files():
+    info = {r["rule"]: r["threshold"] for r in logic.rules_info()}
+    assert set(info) == {"failed_login_burst", "lateral_movement", "off_hours", "shared_device"}
+    assert "20+ failures" in info["failed_login_burst"]
+
+
+def test_overview_numbers():
+    items = [inc("U1@DOM1", 50, "High", ["off_hours"], ["T1078"], start=10800)]
+    o = logic.overview(EV2, items, {"rows_read": 99, "rows_kept": 90})
+    assert o["pipeline"] == {"rows_read": 99, "rows_kept": 90, "entities": 2 + 6, "login_events": 5, "incidents": 1}
+    k = {x["key"]: x for x in o["kpis"]}
+    assert k["users"]["value"] == 2 and k["high"]["value"] == 1 and k["events"]["value"] == 5
+    assert sum(o["trend"]["events"]) == 5 and sum(o["trend"]["incidents"]) == 1
+    assert len(o["trend"]["events"]) == len(o["trend"]["incidents"]) == len(k["events"]["spark"])
+    assert o["severity"]["High"] == 1
+    assert {r["rule"]: r["alerts"] for r in o["rules"]}["off_hours"] == 1
+
+
+def test_overview_without_report_and_empty_events():
+    o = logic.overview(EV2.iloc[0:0], [], None)
+    assert o["pipeline"]["rows_read"] is None and o["pipeline"]["login_events"] == 0
+
+
+def test_incident_events_rows_and_signals():
+    i = inc("U1@DOM1", 50, "High", ["off_hours"], ["T1078"], start=3 * 3600)
+    i["end_s"] = 36200
+    out = logic.incident_events(EV2, i)
+    assert out["total"] == 3 and [r["resource"] for r in out["rows"]] == ["C3", "C2", "C1"]
+    sig = [r["signal"] for r in out["rows"]]
+    assert sig == ["Night-time, Remote", "Remote", "Failed login"]
+    assert out["rows"][0]["clock"] == "day 1, 03:00:00"
+
+
+def test_incident_events_limit_and_computer():
+    i = inc("C3", 25, "Medium", ["shared_device"], ["T1078"], start=3 * 3600, etype="computer")
+    out = logic.incident_events(EV2, i, pad_s=0)
+    assert out["total"] == 1 and out["rows"][0]["user"] == "U1@DOM1"
+    big = pd.DataFrame([(i, "U1@DOM1", "C1", "C2", "Success") for i in range(100)], columns=EV2.columns)
+    j = inc("U1@DOM1", 50, "High", ["x"], ["T1"], start=0)
+    j["end_s"] = 100
+    r = logic.incident_events(big, j, limit=10)
+    assert r["total"] == 100 and r["shown"] == 10
