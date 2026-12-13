@@ -34,7 +34,8 @@ def test_fast_hopping_is_detected():
 
 
 def test_just_under_the_threshold_gives_no_alert():
-    assert rule.find_lateral_movement(events(hops("U1@DOM1", 11))) == []
+    assert rule.find_lateral_movement(events(hops("U1@DOM1", rule.THRESHOLD - 1))) == []
+    assert len(rule.find_lateral_movement(events(hops("U1@DOM1", rule.THRESHOLD + 4)))) == 1
 
 
 def test_slow_hopping_gives_no_alert():

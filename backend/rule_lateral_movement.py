@@ -1,12 +1,13 @@
 """
-SentinelGraph, Rule 3: lateral movement (MITRE ATT&CK T1021, Remote Services).
+SentinalGraph, Rule 3: lateral movement (MITRE ATT&CK T1021, Remote Services).
 
 An alert is raised on a USER who logs in to many different computers in a short time,
 the way an attacker moves from machine to machine after getting in.
 
 Two conditions must both hold:
-1. at least THRESHOLD different computers within WINDOW_S seconds, AND
-2. at least RATIO times that user's own normal level (25th percentile of their history), so an administrator who always reaches many computers is not flagged for normal work.
+  1. at least THRESHOLD different computers within WINDOW_S seconds, AND
+  2. at least RATIO times that user's own normal level (25th percentile of their history),
+     so an administrator who always reaches many computers is not flagged for normal work.
 
 Only successful logins from one computer to a DIFFERENT computer are counted
 (a login on your own computer is not movement). Computer accounts (ending in $) are skipped
@@ -17,8 +18,10 @@ Run from the project folder:
     python backend/rule_lateral_movement.py --dataset synthetic --labels data/synthetic/attacks.csv
     python backend/rule_lateral_movement.py --dataset real_sample
 
-The settings were chosen by looking at the synthetic data (normal users reach at most 10 computers
-in 15 minutes there, the injected attackers at least 13). Check them again on real data.
+History of the threshold: it started at 12, tuned on one synthetic dataset. On 6 other datasets (different
+random seeds) it missed some attackers. Any value from 5 to 9 caught all 56 attackers in 7 datasets with
+0 false alarms (the "3x the user's own usual level" condition does most of the protecting), so 8, the middle
+of that safe range, is the default. Check it again on real data.
 """
 import argparse
 import sys
@@ -33,7 +36,7 @@ RULE = "lateral_movement"
 MITRE = "T1021"
 
 # ---- settings you can tune ------------------------------------------------------------
-THRESHOLD = 12     # different computers needed ...
+THRESHOLD = 8      # different computers needed ...
 WINDOW_S = 900     # ... within this many seconds (15 minutes)
 RATIO = 3.0        # ... and at least this many times the user's own normal level
 POINTS = 30        # risk points for a lateral-movement alert

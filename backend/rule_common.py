@@ -1,5 +1,5 @@
 """
-SentinelGraph: code shared by all detection rules.
+SentinalGraph: code shared by all detection rules.
 
   - reading events from a clean CSV or from PostgreSQL
   - saving alerts to the 'alerts' table
@@ -138,3 +138,17 @@ def check_against_labels(alerts: list, labels_path: Path, attack_type: str,
             print(f"  missed: {att[0]} between {att[1]}s and {att[2]}s")
     for a in false_alarms[:10]:
         print(f"  false alarm: {a['entity']} at {a['start']}s")
+
+
+def score_against_labels(alerts: list, labels_path: Path, attack_type: str, group_col: str, slack_s: int = 0):
+    """Like check_against_labels but returns (attacks injected, attacks caught) and prints nothing."""
+    lab = pd.read_csv(labels_path)
+    lab = lab[lab["attack_type"] == attack_type]
+    attacks = []
+    for entity, g in lab.groupby(group_col):
+        times = np.sort(g["time"].to_numpy())
+        for chunk in np.split(times, np.flatnonzero(np.diff(times) > 3600) + 1):
+            attacks.append((entity, int(chunk[0]), int(chunk[-1])))
+    caught = [att for att in attacks
+              if any(a["entity"] == att[0] and a["start"] <= att[2] + slack_s and a["end"] >= att[1] - slack_s for a in alerts)]
+    return len(attacks), len(caught)

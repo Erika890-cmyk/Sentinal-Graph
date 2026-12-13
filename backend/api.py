@@ -14,12 +14,16 @@ Files it reads (change with environment variables):
 """
 import json
 import os
+import re
+import uuid
 from pathlib import Path
 from typing import Optional
 
 import api_logic as logic
+import pipeline
 import rule_common as common
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -38,6 +42,10 @@ if DASHBOARD_DIR.exists():
     app.mount("/dashboard", StaticFiles(directory=DASHBOARD_DIR, html=True), name="dashboard")
 
 _cache = {}
+UPLOAD_DIR = Path(os.environ.get("SENTINEL_UPLOADS", "data/uploads"))
+MAX_UPLOAD_MB = int(os.environ.get("SENTINEL_MAX_UPLOAD_MB", "200"))
+ALLOWED_SUFFIXES = (".csv", ".csv.gz", ".txt", ".txt.gz")
+DATASET_NAME = "Demo data"
 REPORT_PATH = Path(os.environ.get("SENTINEL_REPORT", str(EVENTS_PATH.parent / "validation_report.json")))
 
 
@@ -70,7 +78,46 @@ def health():
 @app.get("/overview")
 def get_overview():
     report = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else None
-    return logic.overview(events(), incidents(), report)
+    return {**logic.overview(events(), incidents(), report), "dataset": DATASET_NAME}
+
+
+@app.post("/upload")
+async def upload(request: Request, filename: str = Query("upload.csv", max_length=200)):
+    """
+    Send the log file as the raw request body (the dashboard does this). The file is checked, cleaned and run
+    through the rules, the model, the risk score and the explanations; the dashboard then shows the new results.
+    """
+    global INCIDENTS_PATH, EVENTS_PATH, REPORT_PATH, DATASET_NAME
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", Path(filename).name) or "upload.csv"
+    if not safe.lower().endswith(ALLOWED_SUFFIXES):
+        raise HTTPException(415, "Upload a .csv, .txt or .gz file (nine comma-separated columns).")
+    limit = MAX_UPLOAD_MB * 1024 * 1024
+    if int(request.headers.get("content-length", 0)) > limit:
+        raise HTTPException(413, f"File is larger than {MAX_UPLOAD_MB} MB. Use a smaller sample.")
+    folder = UPLOAD_DIR / uuid.uuid4().hex[:12]
+    folder.mkdir(parents=True, exist_ok=True)
+    path, size = folder / safe, 0
+    with open(path, "wb") as f:
+        async for chunk in request.stream():
+            size += len(chunk)
+            if size > limit:
+                raise HTTPException(413, f"File is larger than {MAX_UPLOAD_MB} MB. Use a smaller sample.")
+            f.write(chunk)
+    if size == 0:
+        raise HTTPException(400, "The file is empty.")
+    try:
+        result = await run_in_threadpool(pipeline.run_pipeline, path, folder / "work")
+    except pipeline.PipelineError as e:
+        raise HTTPException(422, str(e))
+    INCIDENTS_PATH, EVENTS_PATH = Path(result["incidents_file"]), Path(result["events_file"])
+    REPORT_PATH, DATASET_NAME = Path(result["report_file"]), safe
+    _cache.clear()
+    return {"dataset": safe, **{k: result[k] for k in ("report", "steps", "login_events", "incidents", "levels")}}
+
+
+@app.get("/dataset")
+def get_dataset():
+    return {"name": DATASET_NAME, "incidents_file": str(INCIDENTS_PATH), "events_file": str(EVENTS_PATH)}
 
 
 @app.get("/stats")
