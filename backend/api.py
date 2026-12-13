@@ -21,8 +21,9 @@ from typing import Optional
 
 import api_logic as logic
 import pipeline
+import reports
 import rule_common as common
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -113,6 +114,16 @@ async def upload(request: Request, filename: str = Query("upload.csv", max_lengt
     REPORT_PATH, DATASET_NAME = Path(result["report_file"]), safe
     _cache.clear()
     return {"dataset": safe, **{k: result[k] for k in ("report", "steps", "login_events", "incidents", "levels")}}
+
+
+@app.get("/export/excel")
+def export_excel():
+    """Download the Excel report for whatever data is loaded right now."""
+    report = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else None
+    items = incidents()
+    data = reports.workbook_bytes(items, events(), logic.overview(events(), items, report), DATASET_NAME)
+    return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": 'attachment; filename="SentinalGraph_report.xlsx"'})
 
 
 @app.get("/dataset")

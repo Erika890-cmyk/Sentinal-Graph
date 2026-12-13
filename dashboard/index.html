@@ -115,7 +115,6 @@
   <div class="logo"><img src="logo.png" alt="Sentinal Graph"></div>
   <nav>
     <a class="on" data-go="top">Dashboard</a>
-    <a data-go="sec-upload">Upload data</a>
     <a data-go="sec-incidents">Incidents <span class="badge" id="navBadge">0</span></a>
     <a data-go="sec-graph">Graph investigation</a>
     <a data-go="sec-logs">Authentication logs</a>
@@ -134,24 +133,12 @@
     <input type="search" id="q" placeholder="Search users, computers, incidents..." aria-label="Search">
     <span class="chip" id="range">...</span>
     <span class="chip bell" id="bell" title="High-risk incidents">&#128276;<i id="bellN">0</i></span>
+    <a class="btn small" href="/export/excel" style="text-decoration:none">Export Excel</a>
     <span class="seg"><button id="tLight" class="on">Light</button><button id="tDark">Dark</button></span>
   </div>
   <div id="banner"></div>
   <div class="panel pipe" id="pipe"></div>
   <div class="kpis" id="kpis"></div>
-
-  <div class="panel" id="sec-upload" style="margin-bottom:12px">
-    <h2>Upload a log file <span class="sub" id="dsName"></span></h2>
-    <div class="upgrid">
-      <div>
-        <div class="drop" id="drop" tabindex="0" role="button"><b>Drop a .csv, .txt or .gz file here</b><br>or click to choose one<br>
-          <span style="font-size:12px">Nine columns: time, src_user, dst_user, src_pc, dst_pc, auth_type, logon_type, orientation, result. Up to 200 MB.</span></div>
-        <input type="file" id="file" accept=".csv,.txt,.gz" hidden>
-      </div>
-      <div id="upStatus" class="muted">Nothing uploaded yet. The dashboard below shows the demo data until you do.</div>
-    </div>
-  </div>
-
   <div class="grid2" id="sec-graph">
     <div class="panel">
       <h2>Entity graph investigation <span class="sub" id="graphSub"></span></h2>
@@ -379,40 +366,10 @@ $("tLight").onclick = () => setTheme("light"); $("tDark").onclick = () => setThe
 async function loadAll() {
   const [ov, inc] = await Promise.all([api("/overview"), api("/incidents?limit=1000")]);
   state.ov = ov; state.all = inc.incidents; state.inc = null;
-  $("dsName").textContent = ov.dataset ? "Showing: " + ov.dataset : "";
   renderTop(); renderLists();
   if (state.all.length) await select(state.all[0].id);
   else { $("why").innerHTML = '<div class="empty">No incidents found in this file.</div>'; $("logs").innerHTML = ""; $("side").innerHTML = ""; if (state.cy) { state.cy.destroy(); state.cy = null; } }
 }
-
-async function uploadFile(file) {
-  const st = $("upStatus"), mb = file.size / 1048576;
-  if (!/\.(csv|txt)(\.gz)?$/i.test(file.name)) { st.innerHTML = '<span class="err">Please choose a .csv, .txt or .gz file.</span>'; return; }
-  if (mb > 200) { st.innerHTML = '<span class="err">This file is ' + mb.toFixed(0) + ' MB. The limit is 200 MB: upload a smaller sample.</span>'; return; }
-  st.innerHTML = `<span class="spin"></span>Uploading and processing <b>${esc(file.name)}</b> (${mb.toFixed(1)} MB). This can take a minute for large files...`;
-  try {
-    const r = await fetch("/upload?filename=" + encodeURIComponent(file.name), { method: "POST", body: file });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.detail || r.status + " " + r.statusText);
-    const rep = j.report || {}, n = (x) => Number(x || 0).toLocaleString();
-    st.innerHTML = `<div style="margin-bottom:6px"><b>Done:</b> ${esc(j.dataset)} &middot; ${n(j.incidents)} incidents (High ${j.levels.High || 0}, Medium ${j.levels.Medium || 0}, Low ${j.levels.Low || 0})</div>
-      <div class="stepline"><span>Rows read</span><b>${n(rep.rows_read)}</b></div>
-      <div class="stepline"><span>Rows kept</span><b>${n(rep.rows_kept)}</b></div>
-      <div class="stepline"><span>Duplicates removed</span><b>${n(rep.duplicates)}</b></div>
-      <div class="stepline"><span>Bad rows skipped</span><b>${n(rep.bad)}</b></div>
-      ${(j.steps || []).map((s) => `<div class="stepline"><span>${esc(s.name)} <span class="muted">${esc(s.detail)}</span></span><b>${s.seconds}s</b></div>`).join("")}`;
-    await loadAll();
-  } catch (e) { st.innerHTML = `<div class="err"><b>Upload failed.</b> ${esc(e.message)}</div>`; }
-}
-(function () {
-  const drop = $("drop"), input = $("file");
-  drop.onclick = () => input.click();
-  drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") input.click(); };
-  input.onchange = () => { if (input.files[0]) uploadFile(input.files[0]); input.value = ""; };
-  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
-  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", (e) => { if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]); });
-})();
 
 (async () => {
   setTheme(store("theme") === "dark" ? "dark" : "light");

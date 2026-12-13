@@ -1,0 +1,13 @@
+# One command:  docker compose -f docker-compose.app.yml up --build
+# Then open http://localhost:8000/dashboard/
+services:
+  sentinalgraph:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - sentinal_data:/app/data      # uploads and demo data survive restarts
+      - sentinal_out:/app/outputs
+volumes:
+  sentinal_data:
+  sentinal_out:
