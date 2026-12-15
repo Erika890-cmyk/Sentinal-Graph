@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "backend"))
 import api_logic as logic  # noqa: E402
@@ -149,3 +150,124 @@ def test_incident_events_limit_and_computer():
     j["end_s"] = 100
     r = logic.incident_events(big, j, limit=10)
     assert r["total"] == 100 and r["shown"] == 10
+
+
+def test_upload_history_keeps_newest_first_and_limits_size(tmp_path):
+    f = tmp_path / "up" / "history.json"
+    assert logic.read_history(f) == []
+    for n in range(12):
+        logic.add_history(f, {"file": f"f{n}.csv"}, keep=10)
+    h = logic.read_history(f)
+    assert len(h) == 10 and h[0]["file"] == "f11.csv" and h[-1]["file"] == "f2.csv"
+
+
+def test_upload_history_survives_a_damaged_file(tmp_path):
+    f = tmp_path / "history.json"
+    f.write_text("{not json", encoding="utf-8")
+    assert logic.read_history(f) == []
+    assert logic.add_history(f, {"file": "a.csv"}) == [{"file": "a.csv"}]
+
+
+def _graph_fixture():
+    ev = pd.DataFrame({"time": [100, 110, 120, 130, 5000], "src_user": ["U1@D", "U1@D", "U1@D", "U2@D", "U1@D"],
+                       "dst_user": ["U1@D", "U1@D", "U1@D", "U2@D", "U1@D"], "src_pc": ["C1"] * 5,
+                       "dst_pc": ["C2", "C3", "C3", "C2", "C9"], "auth_type": ["x"] * 5, "logon_type": ["x"] * 5,
+                       "orientation": ["LogOn"] * 5, "result": ["Fail", "Success", "Success", "Success", "Success"]})
+    inc = {"entity": "U1@D", "entity_type": "user", "score": 50, "level": "High", "start_s": 100, "end_s": 130, "when": "w",
+           "score_breakdown": [{"rule": "lateral_movement", "title": "Moving", "points": 30, "evidence": ""}], "mitre": []}
+    inc["id"] = logic.incident_id(inc)
+    low = {**inc, "entity": "U2@D", "score": 10, "level": "Low", "id": "U2@D__100"}
+    return ev, [inc, low]
+
+
+def test_graph_overview_uses_only_chosen_incidents_and_window():
+    ev, items = _graph_fixture()
+    g = logic.graph_overview(ev, items, "high_risk", pad_s=0)
+    ids = {n["data"]["id"] for n in g["nodes"]}
+    assert ids == {"U1@D", "C2", "C3"}  # C9 is outside the window, U2 is Low risk
+    edge = {e["data"]["id"]: e["data"] for e in g["edges"]}["U1@D->C2"]
+    assert edge["count"] == 1 and edge["failures"] == 1
+    assert [n["data"]["risk"] for n in g["nodes"] if n["data"]["id"] == "U1@D"] == [50]
+    assert g["rows"][0]["entity"] == "U1@D" and g["rows"][0]["connections"] == 2
+
+
+def test_graph_overview_rule_preset_and_unknown_preset():
+    ev, items = _graph_fixture()
+    assert logic.graph_overview(ev, items, "failed_logins")["nodes"] == []
+    assert logic.graph_overview(ev, items, "many_computers")["incidents"] == 2
+    with pytest.raises(ValueError):
+        logic.graph_overview(ev, items, "nope")
+
+
+def _ev(rows):
+    # the same five columns rule_common.load_csv keeps
+    return pd.DataFrame([[t, u, sp, dp, r] for t, u, sp, dp, r in rows], columns=["time", "src_user", "src_pc", "dst_pc", "result"])
+
+
+def test_hourly_failed_counts_by_hour_of_day():
+    ev = _ev([(100, "U1", "C1", "C2", "Fail"), (3700, "U1", "C1", "C2", "Success"), (86400 + 130, "U2", "C1", "C2", "Fail")])
+    h = logic.hourly_failed(ev)
+    assert len(h) == 24 and h[0] == {"hour": 0, "failed": 2, "success": 0} and h[1]["success"] == 1
+
+
+def test_alerts_by_day_groups_levels():
+    items = [{"start_s": 10, "level": "High"}, {"start_s": 20, "level": "Low"}, {"start_s": 90000, "level": "High"}]
+    assert logic.alerts_by_day(items) == [{"day": 1, "High": 1, "Medium": 0, "Low": 1}, {"day": 2, "High": 1, "Medium": 0, "Low": 0}]
+
+
+def test_user_table_sorts_by_risk_and_filters():
+    ev = _ev([(100, "U1", "C1", "C2", "Fail"), (200, "U1", "C1", "C3", "Success"), (300, "U2", "C1", "C2", "Success")])
+    items = [{"entity": "U2", "entity_type": "user", "score": 60}]
+    t = logic.user_table(ev, items)
+    assert [r["user"] for r in t["rows"]] == ["U2", "U1"] and t["rows"][1]["computers"] == 2 and t["rows"][1]["night"] == 2
+    assert [r["user"] for r in logic.user_table(ev, items, "u1")["rows"]] == ["U1"]
+
+
+def test_hunt_thresholds_and_kinds():
+    ev = _ev([(100 + i, "U1", "C1", f"C{i}", "Fail") for i in range(5)] + [(100, "U2", "C1", "C0", "Success")])
+    assert logic.hunt(ev, "failed", 5)["rows"][0]["entity"] == "U1"
+    assert logic.hunt(ev, "failed", 6)["rows"] == []
+    assert logic.hunt(ev, "computers", 5)["rows"][0]["count"] == 5
+    assert logic.hunt(ev, "night", 1)["total"] == 2
+    assert logic.hunt(ev, "shared", 1)["entity"] == "Computer"
+    with pytest.raises(ValueError):
+        logic.hunt(ev, "nope")
+
+
+def test_search_events_filters_and_pages():
+    ev = _ev([(100, "U1", "C1", "C2", "Fail"), (200, "U2", "C5", "C2", "Success"), (300, "U1", "C1", "C3", "Success")])
+    assert logic.search_events(ev, user="u1")["total"] == 2
+    assert logic.search_events(ev, computer="C5")["rows"][0]["user"] == "U2"
+    assert logic.search_events(ev, result="Fail")["total"] == 1
+    assert logic.search_events(ev, limit=1, offset=2)["rows"][0]["to"] == "C3"
+
+
+def test_playbooks_cover_every_rule():
+    pb = logic.playbooks()
+    assert {p["rule"] for p in pb} == {"failed_login_burst", "lateral_movement", "off_hours", "shared_device"}
+    assert all(p["mitre_id"].startswith("T") and p["action"] for p in pb)
+
+
+def test_band_counts_range_and_previous_period():
+    ev = _ev([(10, "U", "C1", "C2", "Success"), (3600 * 30, "U", "C1", "C2", "Success"), (3600 * 31, "U", "C1", "C2", "Fail"),
+              (3600 * 47, "U", "C1", "C2", "Success")])
+    items = [{"id": "a", "start_s": 20, "score_breakdown": [1, 2]}, {"id": "b", "start_s": 3600 * 40, "score_breakdown": [1]}]
+    b = logic.band(ev, items, 24)  # last 24 hours: from hour 24 to 48
+    assert b["now"]["events"] == 3 and b["now"]["incidents"] == 1 and b["now"]["alerts"] == 1 and b["now"]["ids"] == ["b"]
+    assert b["previous"] == {"events": 1, "incidents": 1, "alerts": 2}
+    allb = logic.band(ev, items, 0)
+    assert allb["now"]["events"] == 4 and allb["previous"] is None and allb["label"] == "All data"
+
+
+def test_spikes_flags_only_the_burst_hour():
+    rows = [(h * 3600 + 5, "U1", "C1", "C2", "Fail") for h in range(24) for _ in range(2)]
+    rows += [(10 * 3600 + 60 + i, "U2", "C1", "C2", "Fail") for i in range(60)]
+    r = logic.spikes(_ev(rows))
+    assert [x["hour"] for x in r["spikes"]] == [10] and r["spikes"][0]["failed"] == 62
+    assert len(r["series"]) == 24 and r["spikes"][0]["z"] >= 3
+
+
+def test_spikes_quiet_data_and_min_failed():
+    rows = [(h * 3600, "U1", "C1", "C2", "Fail") for h in range(24)] + [(5 * 3600 + 1, "U1", "C1", "C2", "Fail")]
+    assert logic.spikes(_ev(rows))["spikes"] == []          # 2 failures is not a spike
+    assert logic.spikes(_ev([]))["spikes"] == []

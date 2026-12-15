@@ -15,15 +15,23 @@ Files it reads (change with environment variables):
 import json
 import os
 import re
+import time
 import uuid
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 import api_logic as logic
 import pipeline
-import reports
+import threading
+import watcher
+try:
+    import reports
+except ImportError:  # openpyxl missing: everything works except the Excel export
+    reports = None
 import rule_common as common
 from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -82,8 +90,66 @@ def get_overview():
     return {**logic.overview(events(), incidents(), report), "dataset": DATASET_NAME}
 
 
+INBOX = Path(os.environ.get("SENTINEL_INBOX", "data/inbox"))
+WATCH_SECONDS = int(os.environ.get("SENTINEL_WATCH_SECONDS", "0"))
+_auto = {"enabled": False, "last_check": None, "last_run": None, "runs": 0, "failed": 0, "lock": threading.Lock()}
+
+
+def _auto_run(path: Path) -> dict:
+    """Run the pipeline on one inbox file and make its results the loaded data (same effect as an upload)."""
+    global INCIDENTS_PATH, EVENTS_PATH, REPORT_PATH, DATASET_NAME
+    folder = UPLOAD_DIR / uuid.uuid4().hex[:12]
+    folder.mkdir(parents=True, exist_ok=True)
+    safe, started = watcher.safe_name(path.name), time.time()
+    copy = folder / safe
+    copy.write_bytes(path.read_bytes())
+    history = UPLOAD_DIR / "history.json"
+    entry = {"file": safe, "size_mb": round(copy.stat().st_size / 1048576, 1), "when": watcher.stamp(), "source": "Automatic"}
+    try:
+        result = pipeline.run_pipeline(copy, folder / "work", True)
+    except pipeline.PipelineError as e:
+        logic.add_history(history, {**entry, "status": "Failed", "error": str(e), "rows": 0, "incidents": 0, "seconds": round(time.time() - started, 1)})
+        raise
+    with _auto["lock"]:
+        INCIDENTS_PATH, EVENTS_PATH = Path(result["incidents_file"]), Path(result["events_file"])
+        REPORT_PATH, DATASET_NAME = Path(result["report_file"]), safe
+        _cache.clear()
+    logic.add_history(history, {**entry, "status": "Loaded" if result["report"]["bad_rows"] == 0 else "Warnings",
+                                "rows": result["report"]["rows_kept"], "incidents": result["incidents"],
+                                "seconds": round(time.time() - started, 1), "steps": result["steps"], "report": result["report"], "ml": True})
+    return {"incidents": result["incidents"]}
+
+
+def _watch_loop():
+    while True:
+        try:
+            done = watcher.scan_inbox(INBOX, _auto_run)
+            _auto["last_check"] = watcher.stamp()
+            for d in done:
+                _auto["last_run"] = {"file": d["file"], "status": d["status"], "when": watcher.stamp(), "error": d.get("error")}
+                _auto["runs" if d["status"] == "ok" else "failed"] += 1
+        except Exception:  # never let the thread die
+            pass
+        time.sleep(WATCH_SECONDS)
+
+
+@app.on_event("startup")
+def start_watcher():
+    if WATCH_SECONDS > 0:
+        INBOX.mkdir(parents=True, exist_ok=True)
+        _auto["enabled"] = True
+        threading.Thread(target=_watch_loop, daemon=True).start()
+
+
+@app.get("/automation")
+def get_automation():
+    """Status of the automatic inbox run, for the Data collection page."""
+    return {"enabled": _auto["enabled"], "folder": str(INBOX), "every_seconds": WATCH_SECONDS, "last_check": _auto["last_check"],
+            "last_run": _auto["last_run"], "runs": _auto["runs"], "failed": _auto["failed"]}
+
+
 @app.post("/upload")
-async def upload(request: Request, filename: str = Query("upload.csv", max_length=200)):
+async def upload(request: Request, filename: str = Query("upload.csv", max_length=200), ml: bool = Query(True)):
     """
     Send the log file as the raw request body (the dashboard does this). The file is checked, cleaned and run
     through the rules, the model, the risk score and the explanations; the dashboard then shows the new results.
@@ -106,24 +172,110 @@ async def upload(request: Request, filename: str = Query("upload.csv", max_lengt
             f.write(chunk)
     if size == 0:
         raise HTTPException(400, "The file is empty.")
+    started, history = time.time(), UPLOAD_DIR / "history.json"
+    entry = {"file": safe, "size_mb": round(size / 1048576, 1), "when": datetime.now().strftime("%d %b %H:%M")}
     try:
-        result = await run_in_threadpool(pipeline.run_pipeline, path, folder / "work")
+        result = await run_in_threadpool(pipeline.run_pipeline, path, folder / "work", ml)
     except pipeline.PipelineError as e:
+        logic.add_history(history, {**entry, "status": "Failed", "error": str(e), "rows": 0, "incidents": 0,
+                                    "seconds": round(time.time() - started, 1)})
         raise HTTPException(422, str(e))
     INCIDENTS_PATH, EVENTS_PATH = Path(result["incidents_file"]), Path(result["events_file"])
     REPORT_PATH, DATASET_NAME = Path(result["report_file"]), safe
     _cache.clear()
+    logic.add_history(history, {**entry, "status": "Loaded" if result["report"]["bad_rows"] == 0 else "Warnings",
+                                "rows": result["report"]["rows_kept"], "incidents": result["incidents"],
+                                "seconds": round(time.time() - started, 1), "steps": result["steps"],
+                                "report": result["report"], "ml": ml})
     return {"dataset": safe, **{k: result[k] for k in ("report", "steps", "login_events", "incidents", "levels")}}
 
 
 @app.get("/export/excel")
 def export_excel():
     """Download the Excel report for whatever data is loaded right now."""
+    if reports is None:
+        raise HTTPException(501, "Excel export needs openpyxl: run  pip install openpyxl  and restart the API.")
     report = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else None
     items = incidents()
     data = reports.workbook_bytes(items, events(), logic.overview(events(), items, report), DATASET_NAME)
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": 'attachment; filename="SentinalGraph_report.xlsx"'})
+
+
+@app.get("/uploads")
+def get_uploads():
+    """Everything the Authentication logs page shows: the loaded dataset, its validation report and recent uploads."""
+    report = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else None
+    history = logic.read_history(UPLOAD_DIR / "history.json")
+    latest = next((h for h in history if h.get("report") and h["file"] == DATASET_NAME), None)
+    return {"dataset": DATASET_NAME, "report": report, "steps": (latest or {}).get("steps", []),
+            "history": [{k: v for k, v in h.items() if k not in ("report", "steps")} for h in history],
+            "max_mb": MAX_UPLOAD_MB}
+
+
+@app.get("/dataset/bad-rows")
+def download_bad_rows():
+    report = json.loads(REPORT_PATH.read_text(encoding="utf-8")) if REPORT_PATH.exists() else {}
+    f = Path(report.get("bad_rows_file", ""))
+    if not f.is_file():
+        raise HTTPException(404, "No skipped rows were saved for this dataset.")
+    return FileResponse(f, media_type="text/csv", filename="bad_rows.csv")
+
+
+@app.get("/dataset/sample")
+def download_sample(rows: int = Query(1000, ge=10, le=5000)):
+    """The first rows of the loaded data, in the exact format the upload expects."""
+    if not EVENTS_PATH.exists():
+        raise HTTPException(404, "No data loaded.")
+    with open(EVENTS_PATH, encoding="utf-8") as f:
+        text = "".join(line for _, line in zip(range(rows), f))
+    return Response(content=text, media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="sample_logins.csv"'})
+
+
+@app.get("/band")
+def get_band(hours: int = Query(0, ge=0, le=100000)):
+    return logic.band(events(), incidents(), hours)
+
+
+@app.get("/reports")
+def get_reports():
+    items = incidents()
+    return {"hourly": logic.hourly_failed(events()), "by_day": logic.alerts_by_day(items), "stats": logic.stats(items),
+            "top_users": logic.user_table(events(), items, limit=5)["rows"]}
+
+
+@app.get("/users")
+def get_users(q: str = Query("", max_length=80), limit: int = Query(100, ge=1, le=500)):
+    return logic.user_table(events(), incidents(), q, limit)
+
+
+@app.get("/hunt")
+def get_hunt(kind: str = Query("failed", pattern="^(failed|computers|night|shared)$"), threshold: int = Query(None, ge=1, le=100000)):
+    return {**logic.hunt(events(), kind, threshold), "kinds": {k: {"title": v["title"], "default": v["default"], "unit": v["unit"]} for k, v in logic.HUNTS.items()}}
+
+
+@app.get("/spikes")
+def get_spikes(z: float = Query(3.0, ge=1.0, le=10.0), min_failed: int = Query(10, ge=1, le=100000)):
+    return logic.spikes(events(), z, min_failed)
+
+
+@app.get("/events")
+def get_events(user: str = Query("", max_length=80), computer: str = Query("", max_length=80),
+               result: str = Query("", max_length=10), limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)):
+    return logic.search_events(events(), user, computer, result, limit, offset)
+
+
+@app.get("/playbooks")
+def get_playbooks():
+    return logic.playbooks()
+
+
+@app.get("/workspace")
+def get_workspace():
+    ev = events()
+    return {"dataset": DATASET_NAME, "login_events": int(len(ev)), "users": int(ev["src_user"].nunique()), "computers": int(ev["dst_pc"].nunique()),
+            "days": round(int(ev["time"].max()) / 86400, 1), "incidents": len(incidents()), "uploads": len(logic.read_history(UPLOAD_DIR / "history.json")),
+            "max_upload_mb": MAX_UPLOAD_MB, "rules": logic.rules_info()}
 
 
 @app.get("/dataset")
@@ -159,6 +311,13 @@ def get_incident_events(incident_id: str, limit: int = Query(60, ge=1, le=500)):
         if it["id"] == incident_id:
             return logic.incident_events(events(), it, limit=limit)
     raise HTTPException(404, f"No incident with id {incident_id}")
+
+
+@app.get("/graph")
+def get_graph_overview(preset: str = Query("high_risk", pattern="^(high_risk|failed_logins|many_computers|off_hours|shared_devices|all)$"),
+                       max_incidents: int = Query(8, ge=1, le=30)):
+    """A graph of several incidents at once, for the Graph investigation page."""
+    return logic.graph_overview(events(), incidents(), preset, max_incidents)
 
 
 @app.get("/graph/{entity}")

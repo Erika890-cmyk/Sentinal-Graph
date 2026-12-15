@@ -6,9 +6,9 @@
 <title>Sentinal Graph Dashboard</title>
 <style>
   :root {
-    --bg: #f4f6f9; --panel: #ffffff; --panel2: #f6f8fb; --line: #e3e8ef; --text: #17202e; --muted: #647084;
-    --accent: #1f6fd1; --accent-bg: #e3eefb; --high: #d12f2f; --high-bg: #fde8e8; --med: #c98400; --med-bg: #fdf1d3;
-    --low: #1d8a45; --low-bg: #e1f5e8; --user: #1f6fd1; --pc: #7b8798; --grid: #e8edf3; --shadow: 0 1px 2px rgba(20,30,50,.05);
+    --bg: #f3f2f1; --panel: #ffffff; --panel2: #faf9f8; --line: #edebe9; --text: #323130; --muted: #605e5c;
+    --accent: #0078d4; --accent-bg: #deecf9; --high: #d13438; --high-bg: #fde7e9; --med: #ca5010; --med-bg: #fff4ce;
+    --low: #107c10; --low-bg: #dff6dd; --user: #0078d4; --pc: #8a8886; --grid: #edebe9; --shadow: 0 1.6px 3.6px rgba(0,0,0,.13), 0 0.3px 0.9px rgba(0,0,0,.11);
   }
   :root[data-theme="dark"] {
     --bg: #0d1117; --panel: #161b22; --panel2: #1c232d; --line: #2a3340; --text: #e6edf3; --muted: #8b98a8;
@@ -16,7 +16,7 @@
     --low: #3fb950; --low-bg: #16301f; --user: #58a6ff; --pc: #8b98a8; --grid: #232c38; --shadow: none;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
   a { color: var(--accent); }
   .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
   aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
@@ -93,6 +93,69 @@
   .feed .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: none; }
   .mitre .m { display: grid; grid-template-columns: 210px 1fr 40px; gap: 10px; align-items: center; padding: 6px 0; } .mitre .bar { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; } .mitre .bar i { display: block; height: 100%; background: var(--accent); }
   select.st { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 12.5px; }
+  .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 4px 0 14px; }
+  .page-head h1 { margin: 2px 0 2px; font-size: 26px; } .crumb { color: var(--muted); font-size: 12.5px; } .crumb a { color: var(--accent); cursor: pointer; }
+  .steps5 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; } .steps5 .s { display: flex; gap: 8px; align-items: center; white-space: nowrap; } .steps5 .ln { flex: 1; height: 2px; background: var(--line); } .steps5 .ln.done { background: #7bc88f; }
+  .steps5 .c { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: var(--grid); color: var(--muted); } .steps5 .c.ok { background: #dcf3e2; color: #167a35; } .steps5 .c.run { background: var(--accent-bg); color: var(--accent); }
+  .steps5 small { display: block; color: var(--muted); font-size: 11.5px; }
+  .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 12px; align-items: start; }
+  .ring { width: 92px; height: 92px; flex: none; }
+  .vstat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } .vstat div { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; } .vstat small { display: block; color: var(--muted); font-size: 12px; } .vstat b { font-size: 20px; }
+  table.t { width: 100%; border-collapse: collapse; } table.t th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12.5px; padding: 8px 6px; border-bottom: 1px solid var(--line); } table.t td { padding: 9px 6px; border-bottom: 1px solid var(--line); font-size: 13.5px; } table.t tr:last-child td { border: 0; }
+  code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; } .tag.g { background: #dcf3e2; color: #167a35; } .tag.y { background: #fff1c2; color: #8a6400; } .tag.r { background: #fde0e3; color: #b3202f; } .tag.b { background: var(--accent-bg); color: var(--accent); }
+  .logrow { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); } .logrow:last-child { border: 0; } .logrow .tm { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; width: 56px; flex: none; }
+  .row2 { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  select.sel, a.btn.small { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  .ihead h1 { font-size: 22px; margin: 4px 0 8px; line-height: 1.3; } .ihead .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .ihead .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .inote { background: var(--accent-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 12px; } .tiles .panel small { color: var(--muted); display: block; } .tiles .panel b { font-size: 24px; } .tiles .panel span { color: var(--muted); font-size: 12px; display: block; }
+  .chk { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); } .chk:last-of-type { border: 0; }
+  .tl { display: flex; gap: 12px; padding: 8px 0; } .tl .dt { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+  .pn { border: 2px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--panel2); text-align: center; min-width: 74px; } .pn.bad { border-color: var(--high); background: #fde8ea; } .pn.me { border-color: var(--accent); background: var(--accent-bg); } .pn small { display: block; color: var(--muted); font-size: 11px; } .arr { color: var(--muted); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; } .chip2 { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; } .chip2.on { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+  pre.cy { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; }
+  #ggraph { height: 520px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; }
+  .gside .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; } .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+  tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--panel2); }
+  /* ---- portal look: flat blade navigation, blue command bar, square cards ---- */
+  .azbar { position: sticky; top: 0; z-index: 20; height: 44px; background: #0078d4; color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+  .azbar .brand { font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .azbar .topbar { flex: 1; margin: 0; flex-wrap: nowrap; justify-content: flex-end; }
+  .azbar .topbar input[type=search] { flex: 1 1 auto; max-width: 560px; margin-right: auto; margin-left: 24px; background: rgba(255,255,255,.92); border: 0; border-radius: 2px; padding: 6px 10px; color: #323130; }
+  .azbar .chip { background: transparent; border: 0; color: #fff; padding: 6px 8px; } .azbar .bell i { border: 2px solid #0078d4; }
+  .azbar a.btn.small { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 2px; padding: 5px 10px; }
+  .azbar .seg { background: rgba(0,0,0,.18); border: 0; border-radius: 2px; } .azbar .seg button { color: #fff; padding: 6px 10px; } .azbar .seg button.on { background: rgba(255,255,255,.95); color: #0078d4; }
+  .azbar .av2 { width: 30px; height: 30px; border-radius: 50%; background: #004578; display: grid; place-items: center; font-weight: 600; font-size: 12px; flex: none; }
+  .app { min-height: calc(100vh - 44px); }
+  aside { border-right: 1px solid var(--line); } .sidein { padding: 12px 0; gap: 0; }
+  .logo { margin: 0 12px 10px; border-radius: 2px; }
+  .navsearch { padding: 0 12px 6px; } .navsearch input { width: 100%; border: 1px solid var(--line); border-radius: 2px; padding: 5px 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
+  .navh { text-transform: uppercase; letter-spacing: .5px; font-size: 11px; color: var(--muted); padding: 12px 16px 4px; border-top: 1px solid var(--line); margin-top: 8px; }
+  nav a { border-radius: 0; border-left: 3px solid transparent; padding: 7px 14px 7px 13px; }
+  nav a.on { background: var(--accent-bg); color: var(--text); border-left-color: var(--accent); font-weight: 600; }
+  .side-card, .me { margin-left: 12px; margin-right: 12px; } .side-card { border-radius: 2px; }
+  .panel { border: 0; border-radius: 2px; } .panel h2 { font-size: 15px; font-weight: 600; }
+  .banner { border-radius: 2px; } button.btn, button.btn.small, a.btn.small, select.sel, select.st, .seg, .chip2, .drop, #graph, #ggraph, pre.cy, .note, .inote { border-radius: 2px; }
+  .ptitle { margin: 2px 0 12px; font-size: 22px; font-weight: 600; } .ptitle span { color: var(--muted); font-weight: 400; }
+  .cmd { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; color: var(--muted); } .cmd button { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 4px 8px; }
+  .band { display: flex; align-items: stretch; gap: 0; margin-bottom: 12px; flex-wrap: wrap; }
+  .stat { display: flex; align-items: center; gap: 12px; padding: 4px 28px 4px 4px; } .stat svg { width: 34px; height: 34px; flex: none; }
+  .dl { font-size: 14px; font-weight: 600; margin-left: 4px; }
+  .stat b { display: block; font-size: 28px; font-weight: 600; line-height: 1.1; } .stat small { color: var(--muted); letter-spacing: .4px; text-transform: uppercase; font-size: 11.5px; }
+  .statusbar { flex: 1; min-width: 260px; border-left: 1px solid var(--line); padding-left: 24px; margin-left: 4px; }
+  .statusbar .ttl { font-size: 11.5px; letter-spacing: .4px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+  .sbar { display: flex; height: 8px; gap: 2px; margin-bottom: 8px; background: var(--grid); } .sbar i { display: block; height: 100%; }
+  .slg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); text-transform: uppercase; } .slg span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--c); }
+  .feed .f, .risky .r { border-bottom: 1px solid var(--line); } .feed .f { align-items: center; border-left: 4px solid var(--c, var(--line)); padding: 8px 10px; margin-bottom: 2px; }
+  .feed .f .dot { display: none; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: -4px 0 12px; } .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 14px; font: inherit; color: var(--muted); cursor: pointer; } .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .lg-n { color: var(--text); font-weight: 600; }
+  [hidden] { display: none !important; }
+  #go { background: var(--accent); } #go:disabled { opacity: 0.45; cursor: not-allowed; }
   .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; background: var(--panel2); }
   .drop.over { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
   .drop b { color: var(--text); }
@@ -104,31 +167,12 @@
   .donutwrap { display: flex; align-items: center; gap: 22px; justify-content: center; padding: 6px 0; }
   .donutwrap .lg div { display: flex; gap: 10px; align-items: center; padding: 3px 0; } .donutwrap .lg i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; } .donutwrap .lg b { margin-left: auto; padding-left: 18px; }
   svg text { fill: var(--muted); font-size: 11px; }
-  @media (max-width: 1100px) { .upgrid { grid-template-columns: 1fr; } .grid2, .grid2b, .grid2c { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } .graphbox { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, 1fr); } .two { grid-template-columns: 1fr; } .upgrid { grid-template-columns: 1fr; } .grid2, .grid2b, .grid2c { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } .graphbox { grid-template-columns: 1fr; } }
   @media (max-width: 820px) { .app { grid-template-columns: 1fr; } aside .sidein { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; } .logo { width: 180px; margin: 0; } .spacer, .side-card, .me { display: none; } }
 </style>
 </head>
 <body>
-<div class="app">
-<aside>
-<div class="sidein">
-  <div class="logo"><img src="logo.png" alt="Sentinal Graph"></div>
-  <nav>
-    <a class="on" data-go="top">Dashboard</a>
-    <a data-go="sec-incidents">Incidents <span class="badge" id="navBadge">0</span></a>
-    <a data-go="sec-graph">Graph investigation</a>
-    <a data-go="sec-logs">Authentication logs</a>
-    <a data-go="sec-mitre">MITRE ATT&amp;CK</a>
-    <a class="off" title="Not built yet">Threat hunting</a>
-    <a class="off" title="Not built yet">Analytics</a>
-    <a class="off" title="Not built yet">Settings</a>
-  </nav>
-  <div class="spacer"></div>
-  <div class="side-card"><b id="sidePipe">Pipeline healthy</b><span id="sidePipe2"></span></div>
-  <div class="me"><div class="av">EB</div><div><b>Erika Binu</b><small>Security analyst</small></div></div>
-</div>
-</aside>
-<main id="top">
+<header class="azbar"><div class="brand">Sentinal Graph</div>
   <div class="topbar">
     <input type="search" id="q" placeholder="Search users, computers, incidents..." aria-label="Search">
     <span class="chip" id="range">...</span>
@@ -136,9 +180,52 @@
     <a class="btn small" href="/export/excel" style="text-decoration:none">Export Excel</a>
     <span class="seg"><button id="tLight" class="on">Light</button><button id="tDark">Dark</button></span>
   </div>
+
+<div class="av2" title="Erika Binu">EB</div></header>
+<div class="app">
+<aside>
+<div class="sidein">
+  <div class="logo"><img src="data:image/png;base64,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" alt="Sentinal Graph"></div>
+  <div class="navsearch"><input type="search" id="navq" placeholder="Search (Ctrl+/)" aria-label="Search menu"></div>
+  <nav>
+    <div class="navh" style="border-top:0;margin-top:0">General</div>
+    <a class="on" data-page="dashboard" href="#dashboard">Overview</a>
+    <a data-page="events" href="#events">Logs</a>
+    <div class="navh">Threat management</div>
+    <a data-page="incidents" href="#incidents">Incidents <span class="badge" id="navBadge">0</span></a>
+    <a data-page="reports" href="#reports">Dashboards</a>
+    <a data-page="users" href="#users">User analytics</a>
+    <a data-page="hunting" href="#hunting">Hunting</a>
+    <a data-page="graph" href="#graph">Graph investigation</a>
+    <a data-go="sec-mitre">MITRE ATT&amp;CK</a>
+    <a class="off" title="Not built yet">Notebooks</a>
+    <div class="navh">Configuration</div>
+    <a data-page="start" href="#start">Getting started</a>
+    <a data-page="logs" href="#logs">Data collection</a>
+    <a data-page="rules" href="#rules">Analytics</a>
+    <a data-page="playbooks" href="#playbooks">Playbooks</a>
+    <a data-page="watchlists" href="#watchlists">Watchlists</a>
+    <a data-page="community" href="#community">Community</a>
+    <a data-page="workspace" href="#workspace">Workspace</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="side-card"><b id="sidePipe">Pipeline healthy</b><span id="sidePipe2"></span></div>
+  <div class="me"><div class="av">EB</div><div><b>Erika Binu</b><small>Security analyst</small></div></div>
+</div>
+</aside>
+<main id="top">
+  <div id="page-dashboard">
+  <div class="crumb"><a onclick="location.hash='dashboard'">Home</a> / Sentinal Graph</div>
+  <h1 class="ptitle">Sentinal Graph <span>| Overview</span></h1>
+  <div class="cmd"><button id="refresh">&#8635; Refresh</button><span>&#128339;</span><select class="sel" id="rangeSel"><option value="0">All data</option><option value="24">Last 24 hours</option><option value="72">Last 3 days</option></select><span id="rangeDates"></span><span id="dsTitle" style="margin-left:auto"></span></div>
   <div id="banner"></div>
+  <div class="panel band" id="band"></div>
   <div class="panel pipe" id="pipe"></div>
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis" id="kpis" hidden></div>
+  <div class="grid2">
+    <div class="panel"><h2>Events and alerts over time <span class="sub">logins per hour (line) and incidents (red bars)</span></h2><div id="trend"></div></div>
+    <div class="panel feed"><h2>Recent incidents</h2><div id="feed"></div></div>
+  </div>
   <div class="grid2" id="sec-graph">
     <div class="panel">
       <h2>Entity graph investigation <span class="sub" id="graphSub"></span></h2>
@@ -150,7 +237,7 @@
       </div>
     </div>
     <div>
-      <div class="panel" style="margin-bottom:12px"><h2>Threat trend <span class="sub">logins per hour and incidents</span></h2><div id="trend"></div></div>
+      <div class="panel risky" style="margin-bottom:12px"><h2>Most risky entities</h2><div id="risky"></div></div>
       <div class="panel"><h2>Incidents by severity</h2><div id="donut"></div></div>
     </div>
   </div>
@@ -164,17 +251,80 @@
     </div>
   </div>
 
-  <div class="grid2c">
-    <div class="panel risky"><h2>Top risky entities</h2><div id="risky"></div></div>
-    <div class="panel feed"><h2>Activity feed</h2><div id="feed"></div></div>
-  </div>
-
   <div class="grid2c" id="sec-incidents">
     <div class="panel"><h2>Incidents <span class="sub" id="incCount"></span></h2><div class="scroll" id="recent"></div></div>
     <div class="panel"><h2>Detection rules</h2><div id="rules"></div></div>
   </div>
 
   <div class="panel mitre" id="sec-mitre"><h2>MITRE ATT&amp;CK techniques detected</h2><div id="mitre"></div></div>
+  </div>
+  <div id="page-graph" hidden>
+    <div class="page-head"><div><div class="crumb"><a onclick="location.hash='dashboard'">Home</a> / Graph investigation</div>
+      <h1>Graph investigation</h1><div class="muted">Pick a view to see which accounts and computers are connected, and how the risky ones behave.</div></div></div>
+    <div class="panel" style="margin-bottom:12px"><div class="muted" style="margin-bottom:6px">Suggested views</div><div class="chips" id="gchips"></div>
+      <div style="display:flex;gap:10px;align-items:flex-start"><pre class="cy" id="gcypher"></pre><button class="btn small" id="gcopy">Copy</button></div>
+      <div class="muted" style="margin-top:6px;font-size:12.5px" id="gstat"></div></div>
+    <div class="two" style="grid-template-columns:2fr 1fr">
+      <div class="panel"><div class="tabs" id="gtabs"><button data-t="graph" class="on">Graph</button><button data-t="table">Table</button><button data-t="schema">Schema</button><button data-t="help">Getting started</button></div>
+        <div id="gt-graph"><div class="row2" style="margin:0 0 10px">
+          <select class="sel" id="gtypes"><option value="all">All node types</option><option value="user">Users only</option><option value="computer">Computers only</option></select>
+          <select class="sel" id="glinks"><option value="all">All links</option><option value="fail">Failed logins only</option><option value="ok">Successful only</option></select>
+          <select class="sel" id="glayout"><option value="cose">Force layout</option><option value="concentric">Concentric</option><option value="circle">Circle</option></select>
+          <select class="sel" id="grisk"><option value="0">All risk levels</option><option value="25">Risk 25 or more</option><option value="45">Risk 45 or more</option></select>
+          <button class="btn small" id="greset">Reset view</button></div>
+          <div id="gwrap" style="position:relative"><div id="ggraph"></div><div id="gmsg" style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none"></div></div>
+          <div class="legend" id="glegend"></div></div>
+        <div id="gt-table" hidden></div>
+        <div id="gt-schema" hidden></div>
+        <div id="gt-help" hidden><p><b>Pick a suggested view</b> at the top to load a set of incidents as a graph.</p><p><b>Click a node</b> to see its risk score and why it was flagged.</p><p><b>Expand</b> (in the side panel) loads the neighbours of that user or computer from all the data, so you can pivot from one entity to the next.</p><p><b>Add to case</b> collects nodes you want to keep. The case list below the graph can be exported as CSV.</p><p><b>Filters</b> above the graph hide node types, risk levels, or links without failed logins.</p></div>
+      </div>
+      <div class="panel gside" id="gside"><div class="empty">Click a node to see its risk score and why it was flagged.</div></div>
+    </div>
+    <div class="two" style="grid-template-columns:2fr 1fr">
+      <div class="panel"><h2>Results <span class="sub">the same entities as the graph, as a table</span></h2><div id="gtable"></div></div>
+      <div class="panel"><h2>How to read this graph</h2>
+        <p><b>Blue circle:</b> a user. <b>Yellow circle:</b> a computer.</p>
+        <p><b>Red, orange or green ring and fill:</b> an entity with an incident, coloured by High, Medium or Low risk.</p>
+        <p><b>Red line:</b> logins that failed. <b>Line thickness:</b> number of logins.</p>
+        <p><b>Bigger circle:</b> more connections. <b>Click a node</b> to see its risk score and why it was flagged.</p></div>
+    </div>
+    <div class="panel" style="margin-bottom:12px"><h2>Case <span class="sub" id="caseN"></span></h2><div id="caseBox"></div></div>
+  </div>
+  <div id="page-more" hidden><div id="more"></div></div>
+  <div id="page-incident" hidden><div id="istory"></div></div>
+  <div id="page-logs" hidden>
+    <div class="page-head"><div><div class="crumb"><a onclick="location.hash='dashboard'">Home</a> / Authentication logs</div>
+      <h1>Authentication logs</h1><div class="muted">Import authentication logs as CSV. Sentinal Graph validates them, builds the graph and runs detection.</div></div>
+      <a class="btn small" href="/export/excel" style="text-decoration:none">Export Excel report</a></div>
+    <div class="panel steps5" id="lsteps"></div>
+    <div class="two">
+      <div class="panel"><h2>Import authentication logs <span class="sub">Uploading a new file runs the whole pipeline again.</span></h2>
+        <div class="drop" id="drop" tabindex="0" role="button"><b>Drag and drop a log file here</b><br>or click to choose a file<br>
+          <span style="font-size:12px" id="dropHint">.csv, .txt or .gz, up to 200 MB</span></div>
+        <input type="file" id="file" accept=".csv,.txt,.gz" hidden>
+        <div class="row2"><label class="muted">Detection mode
+          <select class="sel" id="mode"><option value="1">Rules + Isolation Forest</option><option value="0">Rules only</option></select></label>
+          <button class="btn" id="go" disabled>Upload and analyse</button>
+          <a class="btn small" href="/dataset/sample" style="text-decoration:none">Download sample file</a></div>
+        <div id="upMsg" style="margin-top:10px"></div></div>
+      <div class="panel" id="vrep"></div>
+    </div>
+    <div class="two">
+      <div class="panel"><h2>Expected columns <span class="sub">Nine comma-separated columns in this order, no header row.</span></h2>
+        <table class="t"><tr><th>Column</th><th>Meaning</th><th>Example</th></tr>
+        <tr><td><code>time</code></td><td>Seconds since the start of the data</td><td><code>269</code></td></tr>
+        <tr><td><code>src_user</code></td><td>User that starts the login</td><td><code>U249@DOM1</code></td></tr>
+        <tr><td><code>dst_user</code></td><td>User being logged in</td><td><code>U249@DOM1</code></td></tr>
+        <tr><td><code>src_pc</code></td><td>Source computer</td><td><code>C95</code></td></tr>
+        <tr><td><code>dst_pc</code></td><td>Destination computer</td><td><code>C140</code></td></tr>
+        <tr><td><code>auth_type</code></td><td>Kerberos, NTLM, Negotiate</td><td><code>Kerberos</code></td></tr>
+        <tr><td><code>logon_type</code></td><td>Network, Interactive, Service...</td><td><code>Network</code></td></tr>
+        <tr><td><code>orientation</code></td><td>LogOn or LogOff</td><td><code>LogOn</code></td></tr>
+        <tr><td><code>result</code></td><td>Success or Fail</td><td><code>Success</code></td></tr></table></div>
+      <div class="panel"><h2>Processing log <span class="sub" id="plSub"></span></h2><div id="plog"></div></div>
+    </div>
+    <div class="panel" style="margin-bottom:12px"><h2>Recent uploads</h2><div id="recentUp"></div></div>
+  </div>
 </main>
 </div>
 
@@ -237,12 +387,13 @@ function renderTop() {
   const top = state.all[0];
   $("banner").innerHTML = top && top.level === "High" ? `<div class="banner"><div><span class="tag">HIGH-PRIORITY INCIDENT</span><h3>${esc(top.headline.replace(/^High risk \(\d+\/100\): /, ""))}</h3>
     <p>${esc(top.entity)} &middot; risk ${top.score}/100 &middot; ${esc(top.when)}</p></div><div class="go"><button class="btn" id="invest">Investigate &rarr;</button></div></div>` : "";
-  if ($("invest")) $("invest").onclick = () => { select(top.id); $("sec-graph").scrollIntoView({ behavior: "smooth" }); };
+  if ($("invest")) $("invest").onclick = () => openIncident(top.id);
   const step = (t, v, s) => `<div class="step"><span class="tick">&#10003;</span><div><b>${t}</b><small>${v}</small></div></div>`;
   $("pipe").innerHTML = step("Upload", fmt(p.rows_read) + " rows") + '<span class="arrow">&rarr;</span>' + step("Validated", fmt(p.rows_kept) + " rows") +
     '<span class="arrow">&rarr;</span>' + step("Graph built", fmt(p.entities) + " entities") + '<span class="arrow">&rarr;</span>' +
     step("Detection", fmt(p.incidents) + " incidents") + '<span class="pill ok" style="margin-left:auto">&#10003; Ran OK</span>';
   $("sidePipe2").textContent = fmt(p.login_events) + " logins checked";
+  renderBand();
   const cols = ["var(--accent)", "#7a52c7", "var(--high)", "var(--low)"];
   $("kpis").innerHTML = ov.kpis.map((k, i) => `<div class="panel kpi"><div><div class="l">${esc(k.label)}</div><div class="n">${fmt(k.value)}</div><div class="note">${esc(k.note)}</div></div>${spark(k.spark, cols[i % 4])}</div>`).join("");
   $("donut").innerHTML = donut(ov.severity);
@@ -259,15 +410,15 @@ function renderLists() {
   const list = state.all.filter(matches);
   $("risky").innerHTML = state.all.slice(0, 6).map((i) => `<div class="r" data-id="${esc(i.id)}"><span class="dot" style="background:${LV[i.level]}"></span><span class="nm">${esc(i.entity)}</span>
     <span class="bar"><i style="width:${i.score}%;background:${LV[i.level]}"></i></span><b style="color:${LV[i.level]};width:34px;text-align:right">${i.score}</b></div>`).join("");
-  $("feed").innerHTML = [...state.all].sort((a, b) => b.start_s - a.start_s).slice(0, 6).map((i) => `<div class="f" data-id="${esc(i.id)}"><span class="dot" style="background:${LV[i.level]}"></span>
+  $("feed").innerHTML = [...state.all].sort((a, b) => b.start_s - a.start_s).slice(0, 6).map((i) => `<div class="f" data-id="${esc(i.id)}" style="--c:${LV[i.level]}"><span class="dot" style="background:${LV[i.level]}"></span>
     <div><b>${esc(i.entity)}</b> <span class="muted">${esc(i.rules.join(", ").replace(/_/g, " "))}</span></div><span class="t">${esc(i.when.split(" to ")[0])}</span></div>`).join("");
   $("incCount").textContent = list.length + " of " + state.all.length;
   $("recent").innerHTML = list.length ? `<table><tr><th>Entity</th><th>What happened</th><th>Severity</th><th>Status</th></tr>${list.map((i) => `
     <tr class="click${i.id === state.selected ? " sel" : ""}" data-id="${esc(i.id)}"><td><b>${esc(i.entity)}</b><br><span class="muted">${esc(i.when.split(" to ")[0])}</span></td>
     <td>${esc(i.rules.map((r) => r.replace(/_/g, " ")).join(" + "))}</td><td><span class="pill ${i.level}">${i.level} ${i.score}</span></td>
-    <td><select class="st" data-st="${esc(i.id)}">${["Open", "Investigating", "Resolved"].map((s) => `<option${statusOf(i.id) === s ? " selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>` : '<div class="empty">No incidents match your search.</div>';
+    <td><select class="st" data-st="${esc(i.id)}">${STATUSES.map((s) => `<option${statusOf(i.id) === s ? " selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>` : '<div class="empty">No incidents match your search.</div>';
   document.querySelectorAll("[data-id]").forEach((el) => el.onclick = (e) => { if (e.target.closest("select")) return; select(el.dataset.id); });
-  document.querySelectorAll("select.st").forEach((el) => el.onchange = () => store("status:" + el.dataset.st, el.value));
+  document.querySelectorAll("select.st").forEach((el) => el.onchange = () => { store("status:" + el.dataset.st, el.value); renderBand(); });
 }
 
 async function select(id) {
@@ -301,7 +452,7 @@ function renderSide(inc, conns) {
     <div class="kv"><span>Signals</span><b>${inc.score_breakdown.length}</b></div>
     <div class="kv"><span>Connections</span><b id="conns">${conns == null ? "..." : conns + (conns === 1 ? " entity" : " entities")}</b></div>
     <button class="btn ghost" id="viewInc">View incident &rarr;</button>`;
-  $("viewInc").onclick = () => $("why").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("viewInc").onclick = () => openIncident(inc.id);
 }
 
 async function drawGraph(inc) {
@@ -353,12 +504,470 @@ $("zin").onclick = () => state.cy && state.cy.zoom(state.cy.zoom() * 1.25);
 $("zout").onclick = () => state.cy && state.cy.zoom(state.cy.zoom() / 1.25);
 $("zfit").onclick = () => state.cy && state.cy.fit();
 $("q").addEventListener("input", (e) => { state.query = e.target.value.trim(); renderLists(); });
-$("bell").onclick = () => $("sec-incidents").scrollIntoView({ behavior: "smooth" });
-document.querySelectorAll("nav a[data-go]").forEach((a) => a.onclick = () => { document.querySelectorAll("nav a").forEach((x) => x.classList.remove("on")); a.classList.add("on"); $(a.dataset.go).scrollIntoView({ behavior: "smooth" }); });
+$("bell").onclick = () => { location.hash = "dashboard"; setTimeout(() => $("sec-incidents").scrollIntoView({ behavior: "smooth" }), 30); };
+function setActive(el) { document.querySelectorAll("nav a").forEach((x) => x.classList.remove("on")); if (el) el.classList.add("on"); }
+document.querySelectorAll("nav a[data-go]").forEach((a) => a.onclick = () => {
+  if (page() !== "dashboard") location.hash = "dashboard";
+  setActive(a); setTimeout(() => $(a.dataset.go).scrollIntoView({ behavior: "smooth" }), 30);
+});
+const MORE = ["incidents", "reports", "users", "hunting", "events", "start", "rules", "playbooks", "watchlists", "community", "workspace"];
+function page() { const h = location.hash.slice(1); return h === "logs" || h === "graph" || MORE.includes(h) ? h : h.startsWith("incident/") ? "incident" : "dashboard"; }
+function route() {
+  const p = page(), more = MORE.includes(p);
+  $("page-dashboard").hidden = p !== "dashboard"; $("page-logs").hidden = p !== "logs"; $("page-incident").hidden = p !== "incident"; $("page-graph").hidden = p !== "graph"; $("page-more").hidden = !more;
+  setActive(p === "incident" ? document.querySelector('nav a[data-page="incidents"]') : document.querySelector(`nav a[data-page="${p}"]`));
+  if (more) renderMore(p); else if (p === "logs") loadLogsPage(); else if (p === "graph") loadGraphPage(); else if (p === "incident") loadStory(decodeURIComponent(location.hash.slice(10))); else { renderBand(); if (state.inc) drawGraph(state.inc); }
+  window.scrollTo(0, 0);
+}
+function openIncident(id) { location.hash = "incident/" + encodeURIComponent(id); }
+
+const STATUSES = ["Open", "Investigating", "Resolved", "False positive"];
+function csvDownload(rows, name) {
+  const head = ["time", "user", "from", "to", "result", "signal"];
+  const body = rows.map((r) => [r.clock, r.user, r.device, r.resource, r.result, r.signal].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([[head.join(",")].concat(body).join("\n")], { type: "text/csv" })); a.download = name; a.click();
+}
+function storyPath(inc, rows) {
+  const seen = new Map();
+  rows.forEach((r) => { const k = r.resource; const o = seen.get(k) || { pc: k, fails: 0, first: r.clock }; if (r.result !== "Success") o.fails++; seen.set(k, o); });
+  const list = [...seen.values()], shown = list.slice(0, 14);
+  if (!shown.length) return '<div class="empty">No login rows for this incident.</div>';
+  return `<div class="path"><div class="pn me"><b>${esc(inc.entity)}</b><small>${inc.entity_type === "user" ? "user" : "computer"}</small></div>${shown.map((n) => `<span class="arr">&rarr;</span><div class="pn ${n.fails ? "bad" : ""}"><b class="mono">${esc(n.pc)}</b><small>${esc(n.first.replace(/^day \d+, /, ""))}${n.fails ? " &middot; " + n.fails + " failed" : ""}</small></div>`).join("")}${list.length > shown.length ? `<span class="muted">+${list.length - shown.length} more</span>` : ""}</div>`;
+}
+function storyTimeline(rows) {
+  const groups = [];
+  rows.forEach((r) => { const g = groups[groups.length - 1]; if (g && g.signal === r.signal) { g.n++; g.last = r.clock; g.pcs.add(r.resource); } else groups.push({ signal: r.signal, first: r.clock, last: r.clock, n: 1, pcs: new Set([r.resource]) }); });
+  return groups.slice(0, 10).map((g) => `<div class="tl"><div class="dt" style="background:${g.signal.includes("Failed") ? "var(--high)" : g.signal === "Normal" ? "var(--low)" : "var(--med)"}"></div>
+    <div><b>${esc(g.first)}</b> &middot; ${esc(g.signal)}<div class="muted">${g.n} login${g.n === 1 ? "" : "s"}${g.pcs.size > 1 ? " across " + g.pcs.size + " computers" : ""}${g.last !== g.first ? ", until " + esc(g.last.replace(/^day \d+, /, "")) : ""}</div></div></div>`).join("") || '<div class="empty">No login rows.</div>';
+}
+async function loadStory(id) {
+  const box = $("istory"); box.innerHTML = '<div class="empty">Loading incident...</div>';
+  let inc, ev;
+  try { [inc, ev] = await Promise.all([api("/incidents/" + encodeURIComponent(id)), api("/incidents/" + encodeURIComponent(id) + "/events?limit=200")]); }
+  catch (e) { box.innerHTML = `<div class="panel err">Could not load this incident: ${esc(e.message)}<br><a style="color:var(--accent);cursor:pointer" onclick="location.hash='dashboard'">Back to the dashboard</a></div>`; return; }
+  const rows = ev.rows, pcs = new Set(rows.flatMap((r) => [r.device, r.resource]).filter((x) => x !== inc.entity)), users = new Set(rows.map((r) => r.user));
+  const mins = Math.max(1, Math.round((inc.end_s - inc.start_s) / 60)), total = inc.score_breakdown.reduce((a, b) => a + b.points, 0), col = LV[inc.level];
+  const st = statusOf(id), lvTag = { High: "r", Medium: "y", Low: "b" }[inc.level];
+  box.innerHTML = `<div class="ihead"><div class="crumb"><a onclick="location.hash='dashboard'">Home</a> / <a onclick="location.hash='dashboard';setTimeout(()=>$('sec-incidents').scrollIntoView(),30)">Incidents</a> / ${esc(inc.entity)}</div>
+    <h1>${esc(inc.headline)}</h1>
+    <div class="tags"><span class="tag ${lvTag}">${inc.level}</span><span class="tag b" id="stTag">${esc(st)}</span><span class="muted">${esc(inc.when)} &middot; Owner: Erika Binu</span></div>
+    <div class="acts"><label class="muted">Status <select class="sel" id="stSel">${STATUSES.map((x) => `<option${x === st ? " selected" : ""}>${x}</option>`).join("")}</select></label>
+      <button class="btn small" id="stCsv">Export CSV</button><button class="btn" id="stGraph" style="background:var(--accent)">Open in graph</button></div></div>
+    <div class="inote">${esc(inc.summary)}</div>
+    <div class="tiles"><div class="panel"><small>Risk score</small><b style="color:${col}">${inc.score} / 100</b><span>${inc.level}</span></div>
+      <div class="panel"><small>Signals</small><b>${inc.score_breakdown.length}</b><span>${inc.score_breakdown.map((b) => esc(b.title)).join(", ")}</span></div>
+      <div class="panel"><small>Assets</small><b>${pcs.size + users.size + 1 - (users.has(inc.entity) ? 1 : 0)}</b><span>${pcs.size} computers, ${users.size} user${users.size === 1 ? "" : "s"}</span></div>
+      <div class="panel"><small>Techniques</small><b>${inc.mitre.length}</b><span>${inc.mitre.map((m) => m.id).join(", ")}</span></div>
+      <div class="panel"><small>Duration</small><b>${mins} min</b><span>${esc(inc.when)}</span></div></div>
+    <div class="two">
+      <div class="panel"><h2>Attack story <span class="sub">computers reached, in order. Red = failed logins.</span></h2>${storyPath(inc, rows)}</div>
+      <div class="panel"><h2>Why was this flagged? <span class="sub">${esc(inc.entity)}</span></h2>
+        ${inc.score_breakdown.map((b) => `<div class="sig"><div class="top"><span>${esc(b.title)}</span><span style="color:${col}">+${b.points}</span></div><div class="ev">${esc(b.evidence)}</div><div class="meter"><i style="width:${Math.min(100, b.points * 2.5)}%;background:${col}"></i></div></div>`).join("")}
+        <div class="foot">Score = ${inc.score_breakdown.map((b) => b.points).join(" + ")}${total > 100 ? ", capped at 100" : ""} = ${inc.score}. Each signal compares with this entity's own normal behaviour.</div></div></div>
+    <div class="two">
+      <div class="panel"><h2>Timeline <span class="sub">what happened, in order</span></h2>${storyTimeline(rows)}</div>
+      <div class="panel"><h2>Supporting log entries <span class="sub">${ev.shown} of ${fmt(ev.total)} logins around the incident</span></h2><div class="scroll" id="stRows"></div></div></div>
+    <div class="two">
+      <div class="panel"><h2>Recommended response <span class="sub">suggested steps for the analyst</span></h2>
+        ${inc.recommended_actions.map((a, i) => `<label class="chk"><input type="checkbox" data-chk="${i}"${store("chk:" + id + ":" + i) ? " checked" : ""}><span>${esc(a)}</span></label>`).join("") || '<div class="empty">No actions suggested.</div>'}
+        <div class="row2"><button class="btn" id="stRes" style="background:var(--accent)">Mark as resolved</button><button class="btn small" id="stFp">Mark as false positive</button></div></div>
+      <div class="panel"><h2>MITRE ATT&amp;CK mapping <span class="sub">each rule maps to a known technique</span></h2>
+        <table class="t"><tr><th>ID</th><th>Technique</th><th>Tactic</th></tr>${inc.mitre.map((m) => `<tr><td class="mono"><a style="color:var(--accent)" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.id)}</a></td><td><b>${esc(m.name)}</b></td><td class="muted">${esc(m.tactic)}</td></tr>`).join("")}</table></div></div>`;
+  const cls = (t) => (t.includes("Failed") ? "fail" : t === "Normal" ? "norm" : "warn");
+  $("stRows").innerHTML = `<table><tr><th>Time</th><th>User</th><th>From</th><th>To</th><th>Result</th><th>Signal</th></tr>${rows.map((r) => `<tr><td class="mono">${esc(r.clock)}</td><td>${esc(r.user)}</td><td class="mono">${esc(r.device)}</td><td class="mono">${esc(r.resource)}</td><td><span class="pill ${r.result === "Success" ? "ok" : "High"}">${esc(r.result)}</span></td><td>${r.signal.split(", ").map((t) => `<span class="tagc ${cls(t)}">${esc(t)}</span>`).join("")}</td></tr>`).join("")}</table>`;
+  const setSt = (v) => { store("status:" + id, v); $("stSel").value = v; $("stTag").textContent = v; };
+  $("stSel").onchange = (e) => setSt(e.target.value);
+  $("stRes").onclick = () => setSt("Resolved"); $("stFp").onclick = () => setSt("False positive");
+  $("stCsv").onclick = () => csvDownload(rows, `incident_${inc.entity}.csv`);
+  $("stGraph").onclick = () => { location.hash = "dashboard"; setTimeout(() => { select(id); $("sec-graph").scrollIntoView({ behavior: "smooth" }); }, 60); };
+  box.querySelectorAll("input[data-chk]").forEach((c) => c.onchange = () => store("chk:" + id + ":" + c.dataset.chk, c.checked ? "1" : ""));
+}
+const GVIEWS = [["high_risk", "High-risk entities and their computers"], ["failed_logins", "Failed-login bursts"], ["many_computers", "Users on many computers"], ["off_hours", "Off-hours logins"], ["shared_devices", "Shared devices"], ["all", "Top incidents"]];
+const gs = { view: "high_risk", data: null, cy: null };
+function gColor(d) { return d.level ? css(d.level === "High" ? "--high" : d.level === "Medium" ? "--med" : "--low") : css(d.type === "user" ? "--user" : "--pc"); }
+async function loadGraphPage(view) {
+  if (view) gs.view = view;
+  renderCase(); setGTab("graph");
+  $("gchips").innerHTML = GVIEWS.map(([k, l]) => `<button class="chip2${k === gs.view ? " on" : ""}" data-v="${k}">${l}</button>`).join("");
+  $("gchips").querySelectorAll("button").forEach((b) => b.onclick = () => loadGraphPage(b.dataset.v));
+  $("gmsg").innerHTML = '<span class="muted">Loading...</span>';
+  try { gs.data = await api("/graph?preset=" + gs.view); } catch (e) { $("gmsg").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  $("gcypher").textContent = gs.data.cypher;
+  $("gside").innerHTML = '<div class="empty">Click a node to see its risk score and why it was flagged.</div>';
+  drawGraphPage();
+}
+function drawGraphPage() {
+  const d = gs.data; if (!d) return;
+  const minRisk = +$("grisk").value, types = $("gtypes").value;
+  let nodes = d.nodes.filter((n) => types === "all" || n.data.type === types);
+  if (minRisk > 0) {
+    const keep = new Set(d.nodes.filter((n) => n.data.risk >= minRisk).map((n) => n.data.id));
+    d.edges.forEach((e) => { if (keep.has(e.data.source)) keep.add(e.data.target); if (keep.has(e.data.target)) keep.add(e.data.source); });
+    nodes = nodes.filter((n) => keep.has(n.data.id));
+  }
+  const linkMode = $("glinks").value;
+  let ids = new Set(nodes.map((n) => n.data.id)), edges = d.edges.filter((e) => ids.has(e.data.source) && ids.has(e.data.target) && (linkMode === "all" || (linkMode === "fail" ? e.data.failures > 0 : e.data.failures === 0)));
+  if (linkMode !== "all") { const used = new Set(); edges.forEach((e) => { used.add(e.data.source); used.add(e.data.target); }); nodes = nodes.filter((n) => used.has(n.data.id) || n.data.risk > 0); ids = new Set(nodes.map((n) => n.data.id)); edges = edges.filter((e) => ids.has(e.data.source) && ids.has(e.data.target)); }
+  gs.shown = nodes;
+  const risky = nodes.filter((n) => n.data.risk > 0).length;
+  $("gstat").textContent = d.nodes.length ? `${d.label}: ${nodes.length} nodes, ${edges.length} edges, ${risky} with an incident. Built from the scored incidents. The query above is the Neo4j equivalent for reference; this page does not run it.` : "No incidents match this view in the loaded data.";
+  $("gmsg").innerHTML = d.nodes.length ? "" : '<span class="muted">Nothing to show for this view.</span>';
+  const cnt = (f) => nodes.filter((n) => f(n.data)).length;
+  $("glegend").innerHTML = [["--user", "Users", (x) => x.type === "user" && !x.level], ["--pc", "Computers", (x) => x.type === "computer" && !x.level], ["--high", "High risk", (x) => x.level === "High"], ["--med", "Medium risk", (x) => x.level === "Medium"], ["--low", "Low risk", (x) => x.level === "Low"]].map(([v, l, f]) => `<span><i class="sw" style="background:${css(v)}"></i>${l} <span class="lg-n">${cnt(f)}</span></span>`).join("") + `<span style="color:${css("--high")}">&#8212; failed logins</span>`;
+  const rows = d.rows.filter((r) => r.score >= minRisk);
+  $("gtable").innerHTML = rows.length ? `<table class="t"><tr><th>Entity</th><th>Type</th><th>Risk</th><th>Connections</th><th>Main rule</th><th>When</th></tr>${rows.map((r) => `<tr class="pick" data-n="${esc(r.entity)}"><td class="mono"><b>${esc(r.entity)}</b></td><td>${r.type}</td><td><b style="color:${LV[r.level]}">${r.score}</b></td><td>${r.connections}</td><td>${esc(r.main_rule)}</td><td class="muted">${esc(r.when)}</td></tr>`).join("")}</table>` : '<div class="empty">No rows.</div>';
+  $("gtable").querySelectorAll("tr.pick").forEach((tr) => tr.onclick = () => { if (gs.cy) { const n = gs.cy.getElementById(tr.dataset.n); if (n.length) { n.emit("tap"); } } });
+  if (gs.cy) { gs.cy.destroy(); gs.cy = null; }
+  if (!window.cytoscape) { $("gmsg").innerHTML = '<div class="err">The graph library did not load (check your internet connection).</div>'; return; }
+  if (!nodes.length) return;
+  const tx = css("--text"), ln = css("--line"), hi = css("--high"), maxC = Math.max(1, ...edges.map((e) => e.data.count)), many = nodes.length > 45;
+  gs.cy = cytoscape({
+    container: $("ggraph"), elements: [...nodes, ...edges], wheelSensitivity: 0.25,
+    layout: $("glayout").value === "concentric" ? { name: "concentric", minNodeSpacing: 20, concentric: (n) => n.data("risk") + n.degree() } : $("glayout").value === "circle" ? { name: "circle" } : { name: "cose", animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70 },
+    style: [
+      { selector: "node", style: { label: (n) => (!many || n.data("risk") > 0 ? n.data("label") : ""), color: tx, "font-size": 10, "text-valign": "bottom", "text-margin-y": 4, "background-color": (n) => gColor(n.data()), width: (n) => 14 + Math.min(26, n.degree() * 3), height: (n) => 14 + Math.min(26, n.degree() * 3) } },
+      { selector: "node[risk > 0]", style: { "border-width": 4, "border-color": (n) => gColor(n.data()), "border-opacity": 0.3, "font-weight": "bold" } },
+      { selector: ":selected", style: { "border-width": 4, "border-color": tx, "border-opacity": 1 } },
+      { selector: "edge", style: { width: (e) => 1 + 5 * e.data("count") / maxC, "line-color": (e) => (e.data("failures") > 0 ? hi : ln), "target-arrow-color": (e) => (e.data("failures") > 0 ? hi : ln), "target-arrow-shape": "triangle", "curve-style": "bezier", opacity: 0.9 } },
+    ],
+  });
+  gs.cy.on("tap", "node", (ev) => showGNode(ev.target));
+  renderGTabs();
+}
+function renderGTabs() {
+  const d = gs.data, nodes = gs.shown || d.nodes;
+  const deg = {}; d.edges.forEach((e) => { deg[e.data.source] = (deg[e.data.source] || 0) + 1; deg[e.data.target] = (deg[e.data.target] || 0) + 1; });
+  $("gt-table").innerHTML = `<div class="scroll" style="max-height:480px"><table class="t"><tr><th>Node</th><th>Type</th><th>Risk</th><th>Connections</th></tr>${nodes.slice().sort((a, b) => b.data.risk - a.data.risk || (deg[b.data.id] || 0) - (deg[a.data.id] || 0)).map((n) => `<tr class="pick" data-n="${esc(n.data.id)}"><td class="mono"><b>${esc(n.data.id)}</b></td><td>${n.data.type === "user" ? "User" : "Computer"}</td><td>${n.data.risk ? `<b style="color:${LV[n.data.level]}">${n.data.risk}</b>` : '<span class="muted">0</span>'}</td><td>${deg[n.data.id] || 0}</td></tr>`).join("")}</table></div>`;
+  $("gt-table").querySelectorAll("tr.pick").forEach((tr) => tr.onclick = () => { setGTab("graph"); if (gs.cy) { const n = gs.cy.getElementById(tr.dataset.n); if (n.length) showGNode(n); } });
+  const nu = nodes.filter((n) => n.data.type === "user").length, nc = nodes.length - nu, fl = d.edges.filter((e) => e.data.failures > 0).length;
+  $("gt-schema").innerHTML = `<table class="t"><tr><th colspan="3">Node types</th></tr><tr><td><span class="sw" style="background:${css("--user")}"></span><b>User</b></td><td class="muted">id (like U12@DOM1), risk, level</td><td><b>${nu}</b> shown</td></tr>
+    <tr><td><span class="sw" style="background:${css("--pc")}"></span><b>Computer</b></td><td class="muted">id (like C586), risk, level</td><td><b>${nc}</b> shown</td></tr></table>
+    <table class="t" style="margin-top:12px"><tr><th colspan="3">Relationship</th></tr><tr><td><b>User &rarr; Computer</b></td><td class="muted">LOGGED_IN: <code>count</code> (logins), <code>failures</code> (failed logins)</td><td><b>${d.edges.length}</b> shown, <b>${fl}</b> with failures</td></tr></table>
+    <p class="muted" style="margin-top:12px">A node with a risk value belongs to an incident. Colour shows its level. The same schema is used in the Neo4j database: <code>(:User)-[:LOGGED_IN {count, failures}]-&gt;(:Computer)</code>.</p>`;
+}
+function setGTab(t) { document.querySelectorAll("#gtabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t)); ["graph", "table", "schema", "help"].forEach((k) => ($("gt-" + k).hidden = k !== t)); if (t === "graph" && gs.cy && gs.cy.resize) gs.cy.resize(); }
+document.querySelectorAll("#gtabs button").forEach((b) => b.onclick = () => setGTab(b.dataset.t));
+$("glinks").onchange = drawGraphPage; $("greset").onclick = () => loadGraphPage();
+const caseGet = () => { try { return JSON.parse(store("case") || "[]"); } catch (e) { return []; } };
+function renderCase() {
+  const c = caseGet(); $("caseN").textContent = c.length ? c.length + " item" + (c.length === 1 ? "" : "s") : "";
+  $("caseBox").innerHTML = c.length ? `<table class="t"><tr><th>Entity</th><th>Type</th><th>Risk</th><th></th></tr>${c.map((x) => `<tr><td class="mono"><b>${esc(x.id)}</b></td><td>${x.type === "user" ? "User" : "Computer"}</td><td>${x.risk || 0}</td><td><a style="color:var(--accent);cursor:pointer" data-rm="${esc(x.id)}">Remove</a></td></tr>`).join("")}</table>
+    <div class="row2"><button class="btn small" id="caseCsv">Export CSV</button><button class="btn small" id="caseClr">Clear case</button></div>` : '<div class="empty">Nothing yet. Click a node, then Add to case.</div>';
+  $("caseBox").querySelectorAll("[data-rm]").forEach((a) => a.onclick = () => { store("case", JSON.stringify(caseGet().filter((x) => x.id !== a.dataset.rm))); renderCase(); });
+  if ($("caseClr")) { $("caseClr").onclick = () => { store("case", "[]"); renderCase(); }; $("caseCsv").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([["entity,type,risk"].concat(c.map((x) => `${x.id},${x.type},${x.risk || 0}`)).join("\n")], { type: "text/csv" })); a.download = "case.csv"; a.click(); }; }
+}
+async function expandNode(n) {
+  const d = n.data(), msg = $("gmsg");
+  try {
+    const g = await api(`/graph/${encodeURIComponent(d.id)}?entity_type=${d.type}&max_nodes=25`);
+    const haveN = new Set(gs.data.nodes.map((x) => x.data.id)), haveE = new Set(gs.data.edges.map((x) => x.data.id));
+    g.nodes.forEach((x) => { if (!haveN.has(x.data.id)) gs.data.nodes.push({ data: { id: x.data.id, label: x.data.label, type: x.data.type, risk: 0, level: null, incident: null } }); });
+    g.edges.forEach((x) => { if (!haveE.has(x.data.id)) gs.data.edges.push({ data: { id: x.data.id, source: x.data.source, target: x.data.target, count: x.data.count, failures: x.data.failures } }); });
+    drawGraphPage();
+    const again = gs.cy && gs.cy.getElementById(d.id); if (again && again.length) showGNode(again);
+  } catch (e) { $("gside").insertAdjacentHTML("beforeend", `<div class="err" style="margin-top:8px">${esc(e.message)}</div>`); }
+}
+async function showGNode(n) {
+  const d = n.data(), side = $("gside");
+  if (gs.cy) { gs.cy.elements().unselect(); n.select(); }
+  const es = n.connectedEdges(), logins = es.reduce((a, e) => a + e.data("count"), 0), fails = es.reduce((a, e) => a + e.data("failures"), 0);
+  let head = `<h3 style="display:flex;justify-content:space-between;margin:0 0 8px"><span class="mono">${esc(d.label)}</span>${d.level ? `<span class="pill ${d.level}">${d.level}</span>` : ""}</h3>
+    <div class="kv"><span>Type</span><b>${d.type === "user" ? "User" : "Computer"}</b></div>${d.risk ? `<div class="kv"><span>Risk score</span><b style="color:${LV[d.level]}">${d.risk} / 100</b></div>` : ""}
+    <div class="kv"><span>Connections</span><b>${n.degree()}</b></div><div class="kv"><span>Logins shown</span><b>${fmt(logins)}</b></div><div class="kv"><span>Failed logins</span><b>${fmt(fails)}</b></div>`;
+  const inCase = caseGet().some((x) => x.id === d.id);
+  const tools = `<div class="row2"><button class="btn small" id="gExp">Expand neighbours</button><button class="btn small" id="gCase">${inCase ? "Remove from case" : "Add to case"}</button></div>`;
+  const wire = () => {
+    if ($("gExp")) $("gExp").onclick = () => expandNode(n);
+    if ($("gCase")) $("gCase").onclick = () => { const c = caseGet().filter((x) => x.id !== d.id); if (!inCase) c.push({ id: d.id, type: d.type, risk: d.risk }); store("case", JSON.stringify(c)); renderCase(); showGNode(n); };
+  };
+  side.innerHTML = head + (d.incident ? '<div class="muted" style="margin-top:8px">Loading...</div>' : '<div class="muted" style="margin-top:10px">No incident for this entity: it appears because it is connected to a risky one.</div>') + tools;
+  wire();
+  if (!d.incident) return;
+  try {
+    const inc = await api("/incidents/" + encodeURIComponent(d.incident));
+    if (side.querySelector(".mono") && side.querySelector(".mono").textContent !== d.label) return;
+    side.innerHTML = head + `<h4 style="margin:12px 0 4px">Why was this flagged?</h4>${inc.score_breakdown.map((b) => `<div class="sig"><div class="top"><span>${esc(b.title)}</span><span style="color:${LV[inc.level]}">+${b.points}</span></div></div>`).join("")}
+      <div class="row2">${inc.mitre.map((m) => `<span class="tag b" title="${esc(m.tactic)}">${esc(m.id)} ${esc(m.name)}</span>`).join("")}</div>
+      <div class="row2"><button class="btn" id="gOpen" style="background:var(--accent)">Open incident</button></div>` + tools;
+    wire(); $("gOpen").onclick = () => openIncident(inc.id);
+  } catch (e) { side.innerHTML = head + `<div class="err">${esc(e.message)}</div>`; }
+}
+["gtypes", "glayout", "grisk"].forEach((id) => $(id).onchange = drawGraphPage);
+$("gcopy").onclick = () => { try { navigator.clipboard.writeText($("gcypher").textContent); $("gcopy").textContent = "Copied"; setTimeout(() => ($("gcopy").textContent = "Copy"), 1200); } catch (e) { /* clipboard blocked */ } };
+const ST_COL = { Open: "#0078d4", Investigating: "#50b0f0", Resolved: "#8a8886", "False positive": "#c8c6c4" };
+function compact(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? (n / 1e3).toFixed(1) + "K" : fmt(n); }
+let bandSeq = 0;
+async function renderBand() {
+  if (!state.ov || !state.all) return;
+  const seq = ++bandSeq, hours = +(store("range") || 0);
+  let d;
+  try { d = await api("/band?hours=" + hours); } catch (e) { $("band").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  if (seq !== bandSeq) return;
+  const ov = state.ov, ids = new Set(d.now.ids), inRange = state.all.filter((i) => ids.has(i.id));
+  const counts = Object.fromEntries(STATUSES.map((x) => [x, 0])); inRange.forEach((i) => counts[statusOf(i.id)]++);
+  const n = d.now.incidents, pv = d.previous;
+  const arrow = (now, before, upBad) => {
+    if (!pv) return "";
+    const diff = now - before;
+    if (diff === 0) return '<span class="dl" style="color:var(--muted)">&#8594; 0</span>';
+    const bad = upBad ? diff > 0 : false, col = diff > 0 ? (upBad ? "var(--high)" : "var(--low)") : (upBad ? "var(--low)" : "var(--muted)");
+    return `<span class="dl" style="color:${col}" title="compared with the previous ${esc(d.label.toLowerCase().replace("last ", ""))}">${diff > 0 ? "&#8599;" : "&#8600;"} ${compact(Math.abs(diff))}</span>`;
+  };
+  const icon = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="#0078d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  $("band").innerHTML = `<div class="stat">${icon('<path d="M2 12h4l3-8 5 16 3-8h5"/>')}<div><b>${compact(d.now.events)} ${arrow(d.now.events, pv && pv.events, false)}</b><small>Login events</small></div></div>
+    <div class="stat">${icon('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/>')}<div><b>${fmt(d.now.alerts)} ${arrow(d.now.alerts, pv && pv.alerts, true)}</b><small>Alerts</small></div></div>
+    <div class="stat">${icon('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="9" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8 7l8 1.5M7 8l2 8M17 11l-6 6"/>')}<div><b>${fmt(n)} ${arrow(n, pv && pv.incidents, true)}</b><small>Incidents</small></div></div>
+    <div class="statusbar"><div class="ttl">Incidents by status</div><div class="sbar">${n ? STATUSES.map((x) => counts[x] ? `<i style="width:${counts[x] / n * 100}%;background:${ST_COL[x]}"></i>` : "").join("") : ""}</div>
+      <div class="slg">${STATUSES.map((x) => `<span style="--c:${ST_COL[x]}">${x} (${counts[x]})</span>`).join("")}</div></div>`;
+  $("rangeSel").value = String(hours);
+  $("rangeDates").textContent = `${d.from} to ${d.to}`;
+  $("dsTitle").textContent = ov.dataset ? "Data: " + ov.dataset : "";
+}
+$("rangeSel").onchange = (e) => { store("range", e.target.value); renderBand(); };
+$("refresh").onclick = () => loadAll().catch((e) => { $("banner").innerHTML = `<div class="panel err">${esc(e.message)}</div>`; });
+/* ---------- the menu pages ---------- */
+const RULE_NAME = { failed_login_burst: "Failed-login burst", lateral_movement: "Lateral movement", off_hours: "Off-hours activity", shared_device: "Shared device", ml_anomaly: "ML anomaly" };
+function mhead(key, title, sub, extra) {
+  return `<div class="page-head"><div><div class="crumb"><a onclick="location.hash='dashboard'">Home</a> / ${esc(title)}</div><h1>${esc(title)}</h1><div class="muted">${sub}</div></div>${extra || ""}</div>`;
+}
+function barChart(items, opts) {
+  opts = opts || {}; const W = 640, H = 200, L = 40, B = 26, T = 10, n = items.length, pw = W - L - 6, ph = H - B - T, max = Math.max(1, ...items.map((i) => i.value)), bw = pw / n;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><g>${[0, .5, 1].map((f) => `<line x1="${L}" x2="${W - 6}" y1="${T + ph - f * ph}" y2="${T + ph - f * ph}" stroke="var(--grid)"/><text x="${L - 6}" y="${T + ph - f * ph + 4}" text-anchor="end">${compact(Math.round(max * f))}</text>`).join("")}
+    ${items.map((it, i) => { const h = it.value / max * ph; return `<rect x="${L + i * bw + bw * .15}" y="${T + ph - h}" width="${bw * .7}" height="${h}" fill="${it.color || "var(--accent)"}"><title>${esc(it.label)}: ${fmt(it.value)}</title></rect>${i % (opts.every || 1) === 0 ? `<text x="${L + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(it.label)}</text>` : ""}`; }).join("")}</g></svg>`;
+}
+function hbars(rows) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return rows.map((r) => `<div class="m" style="display:grid;grid-template-columns:200px 1fr 44px;gap:10px;align-items:center;padding:5px 0"><span>${esc(r.label)}</span><div class="bar" style="height:10px;background:var(--grid)"><i style="display:block;height:100%;width:${r.value / max * 100}%;background:${r.color || "var(--accent)"}"></i></div><b style="text-align:right">${fmt(r.value)}</b></div>`).join("") || '<div class="empty">Nothing yet.</div>';
+}
+const MORE_ERR = (e) => `<div class="panel err">${esc(e.message)}</div>`;
+async function renderMore(key) {
+  const box = $("more"); box.innerHTML = '<div class="empty">Loading...</div>';
+  try { await ({ incidents: pgIncidents, reports: pgReports, users: pgUsers, hunting: pgHunting, events: pgEvents, start: pgStart, rules: pgRules, playbooks: pgPlaybooks, watchlists: pgWatchlists, community: pgCommunity, workspace: pgWorkspace })[key](box); }
+  catch (e) { box.innerHTML = MORE_ERR(e); }
+}
+
+async function pgIncidents(box) {
+  const f = { q: "", level: "", status: "" };
+  const draw = () => {
+    const rows = state.all.filter((i) => (!f.q || i.entity.toLowerCase().includes(f.q.toLowerCase())) && (!f.level || i.level === f.level) && (!f.status || statusOf(i.id) === f.status));
+    $("incRows").innerHTML = rows.length ? `<table class="t"><tr><th>Entity</th><th>Level</th><th>Score</th><th>Rules</th><th>When</th><th>Status</th><th></th></tr>${rows.map((i) => `<tr class="pick"><td class="mono" onclick="openIncident('${esc(i.id)}')"><b>${esc(i.entity)}</b></td><td><span class="pill ${i.level}">${i.level}</span></td><td><b>${i.score}</b></td>
+      <td>${i.rules.map((r) => `<span class="tag b">${esc(RULE_NAME[r] || r)}</span> `).join("")}</td><td class="muted">${esc(i.when)}</td>
+      <td><select class="st" data-st="${esc(i.id)}">${STATUSES.map((x) => `<option${statusOf(i.id) === x ? " selected" : ""}>${x}</option>`).join("")}</select></td><td><a style="color:var(--accent);cursor:pointer" onclick="openIncident('${esc(i.id)}')">Open</a></td></tr>`).join("")}</table>` : '<div class="empty">No incidents match.</div>';
+    $("incCnt").textContent = `${rows.length} of ${state.all.length}`;
+    $("incRows").querySelectorAll("select.st").forEach((el) => el.onchange = () => store("status:" + el.dataset.st, el.value));
+  };
+  box.innerHTML = mhead("incidents", "Incidents", "Every incident the rules and the model found, highest score first.", '<a class="btn small" href="/export/excel" style="text-decoration:none">Export Excel report</a>') +
+    `<div class="panel"><div class="row2" style="margin:0 0 10px"><input class="sel" id="fq" placeholder="Search entity..." style="min-width:220px"><select class="sel" id="fl"><option value="">All levels</option><option>High</option><option>Medium</option><option>Low</option></select>
+      <select class="sel" id="fs"><option value="">All statuses</option>${STATUSES.map((x) => `<option>${x}</option>`).join("")}</select><span class="muted" id="incCnt"></span></div><div id="incRows" class="scroll" style="max-height:none"></div></div>`;
+  $("fq").oninput = (e) => { f.q = e.target.value; draw(); }; $("fl").onchange = (e) => { f.level = e.target.value; draw(); }; $("fs").onchange = (e) => { f.status = e.target.value; draw(); };
+  draw();
+}
+
+async function pgReports(box) {
+  const r = await api("/reports"), st = r.stats;
+  const lvl = ["High", "Medium", "Low"].map((l) => ({ label: l, value: st.by_level[l], color: LV[l] }));
+  const maxDay = Math.max(1, ...r.by_day.map((d) => d.High + d.Medium + d.Low)), W = 640, H = 200, L = 34, B = 26, T = 10, pw = W - L - 6, ph = H - B - T, bw = pw / Math.max(1, r.by_day.length);
+  const days = r.by_day.map((d, i) => { let y = T + ph, out = ""; ["Low", "Medium", "High"].forEach((l) => { const h = d[l] / maxDay * ph; y -= h; out += `<rect x="${L + i * bw + bw * .2}" y="${y}" width="${bw * .6}" height="${h}" fill="${LV[l]}"><title>Day ${d.day} ${l}: ${d[l]}</title></rect>`; }); return out + `<text x="${L + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">Day ${d.day}</text>`; }).join("");
+  const worst = Math.max(...r.hourly.map((h) => h.failed));
+  box.innerHTML = mhead("reports", "Dashboards", "Reports built from the loaded data. Everything here is also in the Excel report.", '<a class="btn small" href="/export/excel" style="text-decoration:none">Export Excel report</a>') +
+    `<div class="two"><div class="panel"><h2>Failed logins by hour of day <span class="sub">all days together; red = the busiest hours</span></h2>${barChart(r.hourly.map((h) => ({ label: String(h.hour).padStart(2, "0"), value: h.failed, color: h.failed >= worst * 0.8 && worst > 0 ? "var(--high)" : "var(--accent)" })), { every: 3 })}</div>
+      <div class="panel"><h2>Incidents by rule</h2>${hbars(Object.entries(st.by_rule).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: RULE_NAME[k] || k, value: v })))}<h2 style="margin-top:14px">Incidents by level</h2>${hbars(lvl)}</div></div>
+     <div class="two"><div class="panel"><h2>Incidents per day <span class="sub">stacked by level</span></h2><svg viewBox="0 0 ${W} ${H}" width="100%">${days}</svg>
+        <div class="legend">${["High", "Medium", "Low"].map((l) => `<span><i style="background:${LV[l]}"></i>${l}</span>`).join("")}</div></div>
+      <div class="panel"><h2>Top 5 risky users</h2><table class="t"><tr><th>User</th><th>Risk</th><th>Logins</th><th>Failed</th></tr>${r.top_users.map((u) => `<tr><td class="mono"><b>${esc(u.user)}</b></td><td><b style="color:${u.risk >= 45 ? "var(--high)" : u.risk >= 25 ? "var(--med)" : "inherit"}">${u.risk}</b></td><td>${fmt(u.logins)}</td><td>${fmt(u.failures)}</td></tr>`).join("")}</table></div></div>
+     <div class="panel"><h2>Exports</h2><div class="stepline"><span>Excel workbook (summary, incidents, top entities, rules, MITRE, hourly activity)</span><a class="btn small" href="/export/excel" style="text-decoration:none">Export Excel</a></div>
+       <div class="stepline"><span>PostgreSQL reporting views for Power BI: <code>backend/views.sql</code></span><span class="muted">use <code>python backend/reports.py --apply-views</code></span></div>
+       <div class="stepline"><span>PDF summary and Power BI file</span><span class="tag y">not built yet</span></div></div>`;
+}
+
+async function pgUsers(box) {
+  let q = "";
+  box.innerHTML = mhead("users", "User analytics", "How each user behaves: logins, failures, computers reached and night-time activity.") +
+    '<div class="panel"><div class="row2" style="margin:0 0 10px"><input class="sel" id="uq" placeholder="Search user..." style="min-width:240px"><span class="muted" id="uCnt"></span></div><div id="uRows" class="scroll" style="max-height:none"></div></div>';
+  const load = async () => {
+    const d = await api("/users?limit=150&q=" + encodeURIComponent(q)), byEnt = Object.fromEntries(state.all.filter((i) => i.entity_type === "user").map((i) => [i.entity, i.id]));
+    $("uCnt").textContent = `showing ${d.rows.length} of ${fmt(d.total)} users`;
+    $("uRows").innerHTML = d.rows.length ? `<table class="t"><tr><th>User</th><th>Risk</th><th>Logins</th><th>Failed</th><th>Computers</th><th>Night logins</th><th></th></tr>${d.rows.map((u) => `<tr><td class="mono"><b>${esc(u.user)}</b>${wlOf(u.user).map((n) => ` <span class="tag y" title="On watchlist: ${esc(n)}">watch</span>`).join("")}</td><td>${u.risk ? `<b style="color:${u.risk >= 45 ? "var(--high)" : u.risk >= 25 ? "var(--med)" : "var(--low)"}">${u.risk}</b>` : '<span class="muted">0</span>'}</td><td>${fmt(u.logins)}</td><td>${fmt(u.failures)}</td><td>${u.computers}</td><td>${u.night}</td>
+      <td>${byEnt[u.user] ? `<a style="color:var(--accent);cursor:pointer" onclick="openIncident('${esc(byEnt[u.user])}')">Open incident</a>` : ""}</td></tr>`).join("")}</table>` : '<div class="empty">No users match.</div>';
+  };
+  let t; $("uq").oninput = (e) => { q = e.target.value.trim(); clearTimeout(t); t = setTimeout(() => load().catch((x) => ($("uRows").innerHTML = MORE_ERR(x))), 250); };
+  await load();
+}
+
+async function pgHunting(box, kind, threshold) {
+  const d = await api("/hunt?kind=" + (kind || "failed") + (threshold ? "&threshold=" + threshold : ""));
+  box.innerHTML = mhead("hunting", "Hunting", "Ask your own questions of the data. Change the threshold and run it again.") +
+    `<div class="panel" style="margin-bottom:12px"><div class="chips">${Object.entries(d.kinds).map(([k, v]) => `<button class="chip2${k === d.kind ? " on" : ""}" data-k="${k}">${esc(v.title)}</button>`).join("")}</div>
+      <div class="muted" style="margin-bottom:8px">${esc(d.text)}</div>
+      <div class="row2" style="margin:0"><label>Show those with at least <input class="sel" id="hth" type="number" min="1" value="${d.threshold}" style="width:90px"> ${esc(d.unit)}</label><button class="btn" id="hrun" style="background:var(--accent)">Run hunt</button><span class="muted">${fmt(d.total)} found${d.total > d.rows.length ? ", showing " + d.rows.length : ""}</span></div></div>
+    <div class="panel">${d.rows.length ? `<table class="t"><tr><th>${d.entity}</th><th>${esc(d.unit)}</th><th>First seen</th><th>Last seen</th></tr>${d.rows.map((r) => `<tr><td class="mono"><b>${esc(r.entity)}</b></td><td><b>${fmt(r.count)}</b></td><td class="muted">${esc(r.first)}</td><td class="muted">${esc(r.last)}</td></tr>`).join("")}</table>` : '<div class="empty">Nothing matches this threshold. Try a lower number.</div>'}</div>`;
+  box.insertAdjacentHTML("beforeend", '<div class="panel" id="spk" style="margin-top:12px"><div class="empty">Checking for spikes...</div></div>');
+  api("/spikes").then((sp) => {
+    const hi = new Set(sp.spikes.map((x) => x.hour - sp.first_hour));
+    $("spk").innerHTML = `<h2>Spike alerts <span class="sub">hours with far more failed logins than usual (z-score ${sp.z} or more, at least ${sp.min_failed} failures)</span></h2>
+      ${sp.series.length ? barChart(sp.series.map((v, i) => ({ label: "h" + (sp.first_hour + i), value: v, color: hi.has(i) ? "var(--high)" : "var(--accent)" })), { every: 12 }) : ""}
+      <div class="muted" style="margin:6px 0 10px">Each hour is compared with the same hour on the other days (${esc(sp.compared_by)}). Average per hour: ${sp.mean}.</div>
+      ${sp.spikes.length ? `<table class="t"><tr><th>Hour</th><th>Failed logins</th><th>Usual for that hour</th><th>z-score</th></tr>${sp.spikes.map((x) => `<tr><td class="mono"><b>${esc(x.when)}</b></td><td><b>${fmt(x.failed)}</b></td><td>${x.usual ?? "-"}</td><td><b style="color:var(--high)">${x.z}</b></td></tr>`).join("")}</table>` : '<div class="empty">No spikes found.</div>'}`;
+  }).catch((e) => ($("spk").innerHTML = MORE_ERR(e)));
+  box.querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => pgHunting(box, b.dataset.k));
+  $("hrun").onclick = () => pgHunting(box, d.kind, +$("hth").value || undefined).catch((e) => (box.innerHTML = MORE_ERR(e)));
+}
+
+async function pgEvents(box) {
+  const f = { user: "", computer: "", result: "", offset: 0 }, N = 50;
+  box.innerHTML = mhead("events", "Logs", "The cleaned login events. Filter by user, computer or result.") +
+    `<div class="panel"><div class="row2" style="margin:0 0 10px"><input class="sel" id="eu" placeholder="User" style="width:170px"><input class="sel" id="ec" placeholder="Computer" style="width:150px"><select class="sel" id="er"><option value="">Any result</option><option>Success</option><option>Fail</option></select>
+      <button class="btn" id="es" style="background:var(--accent)">Search</button><span class="muted" id="eCnt"></span></div><div id="eRows" class="scroll" style="max-height:none"></div>
+      <div class="row2"><button class="btn small" id="ep">&larr; Previous</button><button class="btn small" id="en">Next &rarr;</button></div></div>`;
+  const load = async () => {
+    const d = await api(`/events?user=${encodeURIComponent(f.user)}&computer=${encodeURIComponent(f.computer)}&result=${f.result}&limit=${N}&offset=${f.offset}`);
+    $("eCnt").textContent = d.total ? `${fmt(f.offset + 1)}-${fmt(f.offset + d.shown)} of ${fmt(d.total)}` : "no rows";
+    $("ep").disabled = f.offset === 0; $("en").disabled = f.offset + d.shown >= d.total;
+    $("eRows").innerHTML = d.rows.length ? `<table class="t"><tr><th>Time</th><th>User</th><th>From</th><th>To</th><th>Result</th></tr>${d.rows.map((r) => `<tr><td class="mono">${esc(r.clock)}</td><td>${esc(r.user)}</td><td class="mono">${esc(r.from)}</td><td class="mono">${esc(r.to)}</td><td><span class="pill ${r.result === "Success" ? "ok" : "High"}">${esc(r.result)}</span></td></tr>`).join("")}</table>` : '<div class="empty">No rows match.</div>';
+  };
+  const go = () => load().catch((e) => ($("eRows").innerHTML = MORE_ERR(e)));
+  $("es").onclick = () => { f.user = $("eu").value.trim(); f.computer = $("ec").value.trim(); f.result = $("er").value; f.offset = 0; go(); };
+  ["eu", "ec"].forEach((id) => $(id).onkeydown = (e) => { if (e.key === "Enter") $("es").click(); });
+  $("ep").onclick = () => { f.offset = Math.max(0, f.offset - N); go(); }; $("en").onclick = () => { f.offset += N; go(); };
+  await load();
+}
+
+async function pgStart(box) {
+  const step = (n, t, d, link) => `<div class="chk" style="align-items:flex-start"><div class="c ok" style="width:28px;height:28px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;font-weight:700;flex:none">${n}</div><div><b>${t}</b><div class="muted">${d}</div>${link ? `<a style="color:var(--accent);cursor:pointer" onclick="location.hash='${link[0]}'">${link[1]} &rarr;</a>` : ""}</div></div>`;
+  box.innerHTML = mhead("start", "Getting started", "Five steps from a log file to an investigated incident.") + `<div class="panel">
+    ${step(1, "Load your data", "Upload a login log (nine columns, no header). Sentinal Graph cleans it, builds the graph and runs the detection.", ["logs", "Open Data collection"])}
+    ${step(2, "Read the overview", "See the number of logins, alerts and incidents, and how the incidents are split by status.", ["dashboard", "Open Overview"])}
+    ${step(3, "Open the highest-risk incident", "The incident page explains why it was flagged, in order, with the raw logins behind it.", ["incidents", "Open Incidents"])}
+    ${step(4, "Explore the connections", "See which users and computers are linked, and which links carry failed logins.", ["graph", "Open Graph investigation"])}
+    ${step(5, "Hunt, triage and report", "Ask your own questions with Hunting, set each incident's status, then export the Excel report.", ["hunting", "Open Hunting"])}</div>
+    <div class="panel" style="margin-top:12px"><h2>How the score works</h2><p class="muted" style="margin:0">Four rules look for known attack patterns. Each rule that fires adds points. The Isolation Forest adds 10 more as a supporting signal only when a rule already fired. The total is capped at 100: Low 0-24, Medium 25-44, High 45 and above.</p></div>`;
+}
+
+async function pgRules(box) {
+  const ov = state.ov, st = await api("/stats");
+  box.innerHTML = mhead("rules", "Analytics", "The detection rules, their settings and how often each one fired.") +
+    `<div class="panel" style="margin-bottom:12px"><h2>Detection rules</h2><table class="t"><tr><th>Rule</th><th>Setting</th><th>MITRE</th><th>Incidents</th><th>Status</th></tr>${(ov.rules || []).map((r) => `<tr><td><b>${esc(r.title)}</b></td><td class="muted">${esc(r.threshold)}</td><td>${r.rule === "failed_login_burst" ? "T1110" : r.rule === "lateral_movement" ? "T1021" : "T1078"}</td><td><b>${r.alerts}</b></td><td><span class="tag ${r.alerts ? "g" : "b"}">${r.alerts ? "Fired" : "Quiet"}</span></td></tr>`).join("")}</table></div>
+    <div class="two"><div class="panel"><h2>Machine learning: Isolation Forest</h2>
+      <div class="stepline"><span>Unit</span><b>one user in a 30-minute window</b></div><div class="stepline"><span>Features</span><b>logins, failures, failure ratio, computers, night, relative activity</b></div>
+      <div class="stepline"><span>Flags</span><b>the 1% most unusual windows</b></div><div class="stepline"><span>Effect on the score</span><b>+10, only when a rule also fired</b></div><div class="stepline"><span>Incidents with an ML signal</span><b>${st.by_rule.ml_anomaly || 0}</b></div></div>
+      <div class="panel"><h2>Risk levels</h2><div class="stepline"><span><span class="pill High">High</span></span><b>45 and above (${st.by_level.High})</b></div><div class="stepline"><span><span class="pill Medium">Medium</span></span><b>25 to 44 (${st.by_level.Medium})</b></div><div class="stepline"><span><span class="pill Low">Low</span></span><b>0 to 24 (${st.by_level.Low})</b></div>
+        <div class="foot">Alerts on the same user or computer within 6 hours are merged into one incident. The score adds the points of the different rules that fired, capped at 100.</div></div></div>`;
+}
+
+async function pgPlaybooks(box) {
+  const pb = await api("/playbooks"), st = await api("/stats");
+  box.innerHTML = mhead("playbooks", "Playbooks", "What to do when each rule fires. These steps also appear on every incident page.") +
+    pb.map((p) => `<div class="panel" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px"><h2 style="margin:0">${esc(p.title)}</h2><span class="muted">${st.by_rule[p.rule] || 0} incident${(st.by_rule[p.rule] || 0) === 1 ? "" : "s"}</span></div>
+      <div class="row2" style="margin:6px 0"><a class="tag b" style="text-decoration:none" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.mitre_id)} ${esc(p.mitre_name)}</a><span class="muted">${esc(p.tactic)}</span></div><div class="note" style="background:var(--panel2)">${esc(p.action)}</div></div>`).join("");
+}
+
+const WL_DEFAULT = { "Suspicious users": [], "Privileged users": [] };
+function wlGet() { try { const v = JSON.parse(store("watchlists") || "null"); return v && typeof v === "object" ? v : JSON.parse(JSON.stringify(WL_DEFAULT)); } catch (e) { return JSON.parse(JSON.stringify(WL_DEFAULT)); } }
+function wlSet(v) { store("watchlists", JSON.stringify(v)); }
+function wlOf(user) { const w = wlGet(); return Object.keys(w).filter((k) => w[k].includes(user)); }
+async function pgWatchlists(box) {
+  const draw = () => {
+    const w = wlGet(), inc = {};
+    state.all.filter((i) => i.entity_type === "user").forEach((i) => { if (!inc[i.entity] || i.score > inc[i.entity].score) inc[i.entity] = i; });
+    const alerts = [...new Set(Object.values(w).flat())].filter((u) => inc[u]).length;
+    box.innerHTML = mhead("watchlists", "Watchlists", "Lists of users you want to keep an eye on, such as privileged accounts or ones you find suspicious. They are saved in this browser.") +
+      `<div class="panel" style="margin-bottom:12px"><div class="row2" style="margin:0"><input class="sel" id="wlUser" placeholder="User, like U12@DOM1" style="min-width:220px"><select class="sel" id="wlList">${Object.keys(w).map((k) => `<option>${esc(k)}</option>`).join("")}</select><button class="btn small" id="wlAdd">Add to list</button>
+        <button class="btn small" id="wlHigh">Add all High-risk users to Suspicious</button><input class="sel" id="wlNew" placeholder="New list name" style="min-width:150px"><button class="btn small" id="wlMk">Create list</button></div>
+        <div id="wlMsg" class="muted" style="margin-top:8px">${alerts ? `<b style="color:var(--high)">${alerts}</b> watched user${alerts === 1 ? " has" : "s have"} an incident right now.` : "None of the watched users has an incident right now."}</div></div>` +
+      Object.entries(w).map(([name, users]) => `<div class="panel" style="margin-bottom:12px"><h2>${esc(name)} <span class="sub">${users.length} user${users.length === 1 ? "" : "s"}</span> <a class="sub" style="color:var(--muted);cursor:pointer;float:right" data-dl="${esc(name)}">Delete list</a></h2>
+        ${users.length ? `<table class="t"><tr><th>User</th><th>Current risk</th><th>Incident</th><th></th></tr>${users.map((u) => { const i = inc[u]; return `<tr><td class="mono"><b>${esc(u)}</b></td><td>${i ? `<b style="color:${LV[i.level]}">${i.score}</b> <span class="pill ${i.level}">${i.level}</span>` : '<span class="muted">no incident</span>'}</td><td>${i ? `<a style="color:var(--accent);cursor:pointer" onclick="openIncident('${esc(i.id)}')">Open</a>` : ""}</td><td><a style="color:var(--accent);cursor:pointer" data-rm="${esc(name)}|${esc(u)}">Remove</a></td></tr>`; }).join("")}</table>` : '<div class="empty">Empty. Add users above, or use the Watch link on the User analytics page.</div>'}</div>`).join("");
+    $("wlAdd").onclick = () => { const u = $("wlUser").value.trim(); if (!u) return; const x = wlGet(), l = $("wlList").value; if (!x[l].includes(u)) x[l].push(u); wlSet(x); draw(); };
+    $("wlHigh").onclick = () => { const x = wlGet(); x["Suspicious users"] = x["Suspicious users"] || []; state.all.filter((i) => i.entity_type === "user" && i.level === "High").forEach((i) => { if (!x["Suspicious users"].includes(i.entity)) x["Suspicious users"].push(i.entity); }); wlSet(x); draw(); };
+    $("wlMk").onclick = () => { const n = $("wlNew").value.trim(); if (!n) return; const x = wlGet(); if (!x[n]) x[n] = []; wlSet(x); draw(); };
+    box.querySelectorAll("[data-rm]").forEach((a) => a.onclick = () => { const [n, u] = a.dataset.rm.split("|"), x = wlGet(); x[n] = x[n].filter((v) => v !== u); wlSet(x); draw(); });
+    box.querySelectorAll("[data-dl]").forEach((a) => a.onclick = () => { const x = wlGet(); delete x[a.dataset.dl]; wlSet(x); draw(); });
+  };
+  draw();
+}
+async function pgCommunity(box) {
+  const L = [["MITRE ATT&CK", "https://attack.mitre.org/", "The knowledge base every incident here is mapped to."], ["LANL cyber1 authentication data", "https://csr.lanl.gov/data/cyber1/", "The public data set this project is built around."],
+    ["scikit-learn: Isolation Forest", "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html", "The model used as a supporting signal."], ["Cytoscape.js", "https://js.cytoscape.org/", "The library that draws the graphs."], ["FastAPI", "https://fastapi.tiangolo.com/", "The framework behind the API."], ["Neo4j", "https://neo4j.com/docs/", "The graph database used for the connections."]];
+  box.innerHTML = mhead("community", "Community", "References for the ideas and tools behind Sentinal Graph.") + `<div class="panel">${L.map((l) => `<div class="stepline" style="padding:10px 0"><span><a style="color:var(--accent)" href="${l[1]}" target="_blank" rel="noopener"><b>${esc(l[0])}</b></a><div class="muted">${esc(l[2])}</div></span></div>`).join("")}</div>`;
+}
+
+async function pgWorkspace(box) {
+  const w = await api("/workspace");
+  box.innerHTML = mhead("workspace", "Workspace", "What is loaded right now and the limits it runs with.") + `<div class="two"><div class="panel"><h2>Loaded data</h2>
+    ${[["Dataset", w.dataset], ["Login events", fmt(w.login_events)], ["Users", fmt(w.users)], ["Computers", fmt(w.computers)], ["Days of data", w.days], ["Incidents", fmt(w.incidents)], ["Uploads so far", w.uploads]].map((r) => `<div class="stepline"><span>${r[0]}</span><b>${esc(String(r[1]))}</b></div>`).join("")}
+    <div class="row2"><button class="btn small" onclick="location.hash='logs'">Load other data</button></div></div>
+    <div class="panel"><h2>Settings</h2><div class="stepline"><span>Largest upload</span><b>${w.max_upload_mb} MB</b></div>${w.rules.map((r) => `<div class="stepline"><span>${esc(r.title)}</span><b>${esc(r.threshold)}</b></div>`).join("")}
+      <div class="foot">Rule settings are constants at the top of each file in <code>backend/rule_*.py</code>.</div></div></div>`;
+}
+$("navq").addEventListener("input", (e) => { const v = e.target.value.trim().toLowerCase(); document.querySelectorAll("nav a").forEach((a) => (a.style.display = !v || a.textContent.toLowerCase().includes(v) ? "" : "none")); });
+window.addEventListener("hashchange", route);
+
+const BAD_LABELS = { bad_time: "Malformed timestamp", wrong_field_count: "Wrong number of columns", missing_value: "Missing value", bad_result: "Invalid result value" };
+let picked = null;
+function stepsRow(ok, running) {
+  const names = ["Upload", "Validate", "Build graph", "Detect", "Report"];
+  return names.map((n, i) => `${i ? `<div class="ln ${ok > i ? "done" : ""}"></div>` : ""}<div class="s"><div class="c ${ok > i ? "ok" : running === i ? "run" : ""}">${ok > i ? "&#10003;" : i + 1}</div><div>${n}<small>${ok > i ? "Done" : running === i ? "Running" : "Waiting"}</small></div></div>`).join("");
+}
+function ring(pct) {
+  const r = 38, c = 2 * Math.PI * r, f = c * Math.min(Math.max(pct, 0), 100) / 100;
+  return `<svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--grid)" stroke-width="9"/><circle cx="46" cy="46" r="${r}" fill="none" stroke="#2a9d4a" stroke-width="9" stroke-dasharray="${f} ${c}" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--text)">${pct}%</text></svg>`;
+}
+async function loadLogsPage() {
+  let u;
+  try { u = await api("/uploads"); } catch (e) { $("vrep").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  $("lsteps").innerHTML = stepsRow(u.report ? 5 : 0, -1);
+  const r = u.report;
+  if (r) {
+    const skipped = r.bad_rows || 0, reasons = Object.entries(r.bad_rows_by_reason || {});
+    $("vrep").innerHTML = `<h2>Validation report</h2><div style="display:flex;gap:16px;align-items:center">${ring(r.kept_percent)}<div><b>${esc(u.dataset)}</b><div class="muted">${skipped ? fmt(skipped) + " rows were skipped." : "No rows were skipped."} ${r.kept_percent >= 99 ? "Data quality is high." : "Check the skipped rows below."}</div></div></div>
+      <div class="vstat"><div><small>Rows received</small><b>${fmt(r.rows_read)}</b></div><div><small>Rows kept</small><b>${fmt(r.rows_kept)}</b></div>
+      <div><small>Duplicates removed</small><b>${fmt(r.duplicates_removed)}</b></div><div><small>Bad rows</small><b style="color:${skipped ? "var(--high)" : "inherit"}">${fmt(skipped)}</b></div></div>
+      ${reasons.length ? `<div class="muted" style="margin-bottom:4px">Why rows were skipped</div>${reasons.map(([k, v]) => `<div class="stepline"><span>${esc(BAD_LABELS[k] || k)}</span><b>${fmt(v)}</b></div>`).join("")}` : ""}
+      ${skipped ? '<div class="row2"><a class="btn small" href="/dataset/bad-rows" style="text-decoration:none">Download bad rows</a></div>' : ""}`;
+  } else $("vrep").innerHTML = '<h2>Validation report</h2><div class="empty">No validation report for this data.</div>';
+  const steps = u.steps || [];
+  $("plSub").textContent = steps.length ? "Latest job: " + u.dataset : "";
+  $("plog").innerHTML = steps.length ? steps.map((s) => `<div class="logrow"><div class="tm">${s.seconds}s</div><div><b>${esc(s.name)}</b><div class="muted">${esc(s.detail)}</div></div></div>`).join("")
+    : '<div class="empty">Upload a file to see the processing steps here.</div>';
+  const tagFor = { Loaded: "g", Warnings: "y", Failed: "r" };
+  const rows = u.history.length ? u.history : [];
+  $("recentUp").innerHTML = rows.length ? `<table class="t"><tr><th>File</th><th>Size</th><th>Rows kept</th><th>Incidents</th><th>Duration</th><th>Status</th><th>When</th></tr>${rows.map((h) =>
+    `<tr><td class="mono">${esc(h.file)}</td><td>${h.size_mb} MB</td><td>${fmt(h.rows)}</td><td>${fmt(h.incidents)}</td><td>${h.seconds}s</td><td><span class="tag ${tagFor[h.status] || "b"}" ${h.error ? `title="${esc(h.error)}"` : ""}>${esc(h.status)}</span>${h.error ? `<div class="muted" style="font-size:12px;max-width:340px">${esc(h.error)}</div>` : ""}</td><td class="muted">${esc(h.when)}</td></tr>`).join("")}</table>`
+    : '<div class="empty">No uploads yet. The page is showing the demo data.</div>';
+}
+function pickFile(f) {
+  picked = f; $("go").disabled = !f;
+  $("dropHint").textContent = f ? `${f.name} (${(f.size / 1048576).toFixed(1)} MB)` : ".csv, .txt or .gz, up to 200 MB";
+  $("upMsg").innerHTML = "";
+}
+async function uploadPicked() {
+  const f = picked, msg = $("upMsg"), mb = f.size / 1048576;
+  if (!/\.(csv|txt)(\.gz)?$/i.test(f.name)) { msg.innerHTML = '<span class="err">Please choose a .csv, .txt or .gz file.</span>'; return; }
+  if (mb > 200) { msg.innerHTML = `<span class="err">This file is ${mb.toFixed(0)} MB. The limit is 200 MB: upload a smaller sample.</span>`; return; }
+  $("go").disabled = true; $("lsteps").innerHTML = stepsRow(1, 1);
+  msg.innerHTML = `<span class="spin"></span>Uploading and processing <b>${esc(f.name)}</b>. This can take a minute for large files...`;
+  try {
+    const r = await fetch(`/upload?filename=${encodeURIComponent(f.name)}&ml=${$("mode").value === "1"}`, { method: "POST", body: f });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.detail || r.status + " " + r.statusText);
+    pickFile(null); await loadAll(); await loadLogsPage();
+    $("upMsg").innerHTML = `<b>Done:</b> ${fmt(j.incidents)} incidents (High ${j.levels.High}, Medium ${j.levels.Medium}, Low ${j.levels.Low}). <a style="color:var(--accent);cursor:pointer" onclick="location.hash='dashboard'">View the dashboard</a>`;
+  } catch (e) { msg.innerHTML = `<div class="err"><b>Upload failed.</b> ${esc(e.message)}</div>`; $("go").disabled = false; await loadLogsPage(); }
+}
+(function () {
+  const drop = $("drop"), input = $("file");
+  drop.onclick = () => input.click();
+  drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") input.click(); };
+  input.onchange = () => { if (input.files[0]) pickFile(input.files[0]); input.value = ""; };
+  ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => { if (e.dataTransfer.files[0]) pickFile(e.dataTransfer.files[0]); });
+  $("go").onclick = uploadPicked;
+})();
 
 function setTheme(t) {
   document.documentElement.dataset.theme = t; store("theme", t);
   $("tLight").classList.toggle("on", t === "light"); $("tDark").classList.toggle("on", t === "dark");
+  if (page() === "graph") drawGraphPage();
   if (state.ov) { renderTop(); if (state.inc) { $("trend").innerHTML = trendChart(state.ov.trend, state.inc); drawGraph(state.inc); } }
 }
 $("tLight").onclick = () => setTheme("light"); $("tDark").onclick = () => setTheme("dark");
@@ -373,7 +982,7 @@ async function loadAll() {
 
 (async () => {
   setTheme(store("theme") === "dark" ? "dark" : "light");
-  try { await loadAll(); }
+  try { await loadAll(); route(); }
   catch (e) {
     $("banner").innerHTML = `<div class="panel err">${esc(e.message)}<br><span class="muted">Is the API running, and does outputs/incidents.json exist? (python backend/explain.py --csv ...)</span></div>`;
     $("range").textContent = "API not reachable";
